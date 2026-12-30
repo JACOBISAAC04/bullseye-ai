@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test12",
+  "source_sha256": "56d2c9f330f5b9a70caf8e26f6961bde5f5f3a04e65c362d51bace0834b3d5da",
+  "fps": 30.00091264912266,
+  "total_frames": 515,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "claude-draft",
+  "labelled_at_utc": "2026-11-28T10:54:59+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 69,
+      "set_frame": 77,
+      "release_frame": 81,
+      "end_frame": 110,
+      "outcome": "missed",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Wider framing, camera lower; shooter near the right edge. Ball at the waist 64-68, pulled up from 69 (+-2). Set 77. Ball just above the hands 81 (+-1). Ball hits the back of the rim ~110 and bounces forward, out past the front of the rim 112-121: miss, moderate-high confidence. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 82
+    },
+    {
+      "shot_number": 2,
+      "start_frame": 270,
+      "set_frame": 276,
+      "release_frame": 281,
+      "end_frame": 309,
+      "outcome": "missed",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball at the chest/waist before 270, pulled up from 270 (+-3). Set 276. Ball just above the hands 281 (+-1). Ball hits the back of the rim/backboard 309 and rebounds far out to the front 310-320: miss, high confidence. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 282
+    },
+    {
+      "shot_number": 3,
+      "start_frame": 446,
+      "set_frame": 452,
+      "release_frame": 457,
+      "end_frame": 482,
+      "outcome": "missed",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball at the waist 436-445, pulled up from 446 (+-2). Set 452. Ball just above the hands 457 (+-1). Ball reaches the back of the rim 482, stays outside the front of the rim 483-491 and falls away 492-502: miss, moderate-high confidence. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 458
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); NOT verified by the owner. All fields, including follow_through_frame, are claude-draft.",
+    "Clip is the owner's own phone footage (source=own in eval/manifest.json); camera angle and shooting hand tags are guesses from frames."
+  ]
+}

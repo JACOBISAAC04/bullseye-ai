@@ -1,0 +1,453 @@
+{
+  "schema_version": "1.0",
+  "clips": [
+    {
+      "clip_id": "video3",
+      "file": "video3.mp4",
+      "sha256": "b7057cfaec1e209b10d67210e4a612208aa4d598d895e5651f9bc871e611e86b",
+      "size_bytes": 478048,
+      "fps": 23.976,
+      "total_frames": 502,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "camera_angle": "side",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "split": "dev"
+      }
+    },
+    {
+      "clip_id": "video8",
+      "file": "video8.mp4",
+      "sha256": "2758830cf40c5e62e0e70c2a32b3c2573392941f9e5d008755649f8d3c38d60f",
+      "size_bytes": 323738,
+      "fps": 29.97002997002997,
+      "total_frames": 228,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "camera_angle": "rear_45",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "distance": "long",
+        "split": "dev"
+      }
+    },
+    {
+      "clip_id": "video1",
+      "file": "video1.mp4",
+      "sha256": "e9a1dbcfe5435b46ac3eee72e29515529b98381a4e015982884c99c4c795d102",
+      "size_bytes": 15000009,
+      "fps": 29.97002997002997,
+      "total_frames": 791,
+      "width": 1920,
+      "height": 1080,
+      "tags": {
+        "split": "dev",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "distance": "mid"
+      }
+    },
+    {
+      "clip_id": "video2",
+      "file": "video2.mp4",
+      "sha256": "6947b1bdef07b30af947de9866060c67f212e65abb349d3aee0999af8289cea6",
+      "size_bytes": 465843,
+      "fps": 23.976023976023978,
+      "total_frames": 661,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "split": "dev",
+        "camera_angle": "side",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "distance": "long"
+      }
+    },
+    {
+      "clip_id": "video4",
+      "file": "video4.mp4",
+      "sha256": "be104803f9f77256166987f722f007d4d159c541076f8bfd99a7f1c0b798b001",
+      "size_bytes": 522321,
+      "fps": 25.0,
+      "total_frames": 216,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "split": "dev",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "distance": "mid"
+      }
+    },
+    {
+      "clip_id": "video6",
+      "file": "video6.mp4",
+      "sha256": "472f38201d8861cbbd9689e61768a68419b99871340438a5781333ba5cbf3886",
+      "size_bytes": 2379220,
+      "fps": 25.0,
+      "total_frames": 201,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "split": "dev",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "distance": "mid"
+      }
+    },
+    {
+      "clip_id": "video5",
+      "file": "video5.mp4",
+      "sha256": "5af98001b4495c9c7fb99174e21660e2c3d83744ef3cb037bdd51f65523803fe",
+      "size_bytes": 2720333,
+      "fps": 29.932163088327854,
+      "total_frames": 428,
+      "width": 848,
+      "height": 478,
+      "tags": {
+        "split": "dev",
+        "camera_angle": "rear_45",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "distance": "mid"
+      }
+    },
+    {
+      "clip_id": "video7",
+      "file": "video7.mp4",
+      "sha256": "a0ad98fc79f2da7935f391cf9e1ead46b4d670f8cb248e63f6fac62e5e2e6631",
+      "size_bytes": 3904381,
+      "fps": 30.0,
+      "total_frames": 389,
+      "width": 1280,
+      "height": 720,
+      "tags": {
+        "split": "dev",
+        "camera_angle": "stands_side",
+        "setting": "indoor_arena",
+        "shooting_hand": "right",
+        "distance": "free_throw",
+        "hoop_visible": "no",
+        "footage": "game"
+      }
+    },
+    {
+      "clip_id": "video9",
+      "file": "video9.mp4",
+      "sha256": "de03781e97a6a7fc1b6a1ef89ce3fc4fc3dd3fb9cf956e822be4569cec7032e8",
+      "size_bytes": 2868964,
+      "fps": 50.0,
+      "total_frames": 999,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "split": "dev",
+        "footage": "game",
+        "setting": "indoor_arena"
+      }
+    },
+    {
+      "clip_id": "video10",
+      "file": "video10.mp4",
+      "sha256": "ac855e84abba97ae565a119f92632537a5130ad26e8ce18a7b422c36cc3094e2",
+      "size_bytes": 2355938,
+      "fps": 50.0,
+      "total_frames": 520,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "split": "dev",
+        "footage": "game",
+        "setting": "indoor_arena"
+      }
+    },
+    {
+      "clip_id": "video11",
+      "file": "video11.mp4",
+      "sha256": "17d91519aa866057de5b90c4a8eb91b15a66d12b60939b545915571b8c736866",
+      "size_bytes": 3621102,
+      "fps": 50.0,
+      "total_frames": 1064,
+      "width": 768,
+      "height": 432,
+      "tags": {
+        "split": "dev",
+        "footage": "game",
+        "setting": "indoor_arena"
+      }
+    },
+    {
+      "clip_id": "player1",
+      "file": "player1.mp4",
+      "sha256": "262a8693b4a49ada490d9cd94a1782f1cac0726e5371922230984cddd5dfa192",
+      "size_bytes": 7103141,
+      "fps": 29.970355731225297,
+      "total_frames": 1011,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "split": "dev",
+        "setting": "outdoor",
+        "stored_rotation": "90"
+      }
+    },
+    {
+      "clip_id": "player2",
+      "file": "player2.mp4",
+      "sha256": "f29416db6ebc2c6f558835a8220bdaa9647f1de198e57295cdd454e3f3e920ed",
+      "size_bytes": 6179693,
+      "fps": 29.965675057208237,
+      "total_frames": 873,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "split": "dev",
+        "setting": "outdoor",
+        "stored_rotation": "90"
+      }
+    },
+    {
+      "clip_id": "test01",
+      "file": "test01.mp4",
+      "sha256": "2f66b0ed1f73363d953ab96faa3e5eafe57b5a95592478cfc14c33af965f21cd",
+      "size_bytes": 1928758,
+      "fps": 29.97002997002997,
+      "total_frames": 174,
+      "width": 1920,
+      "height": 1080,
+      "tags": {
+        "source": "web",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test02_t",
+      "file": "test02_t.mp4",
+      "sha256": "92c5ad86b164c7000cf14b0c31b0393c30b11fae8c1c1931ae41c33f1b8597ed",
+      "size_bytes": 734671,
+      "fps": 7.4933314614628665,
+      "total_frames": 360,
+      "width": 320,
+      "height": 240,
+      "tags": {
+        "source": "web",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "quality": "low_fps",
+        "trimmed_from": "test02.mp4",
+        "trim_seconds": "6-54",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test03",
+      "file": "test03.mp4",
+      "sha256": "fb645e7041820b4e546ffde4ed39c702c7303d65480e883031f92789868b671b",
+      "size_bytes": 546100,
+      "fps": 29.97002997002997,
+      "total_frames": 139,
+      "width": 1280,
+      "height": 720,
+      "tags": {
+        "source": "web",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "lighting": "backlit",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test04",
+      "file": "test04.mp4",
+      "sha256": "05d849d1049d6228c30e25fba2a64839545308392fffdabd974b5de566ade9df",
+      "size_bytes": 1157307,
+      "fps": 29.97002997002997,
+      "total_frames": 186,
+      "width": 1280,
+      "height": 720,
+      "tags": {
+        "source": "web",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "indoor",
+        "shooting_hand": "right",
+        "overlay_text": "yes",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test05",
+      "file": "test05.mp4",
+      "sha256": "7554c86d6c62d79438ee8c50588f5135ae80898e9ba824e5e35a9f914446150d",
+      "size_bytes": 362969,
+      "fps": 30.0,
+      "total_frames": 196,
+      "width": 640,
+      "height": 480,
+      "tags": {
+        "source": "web",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "indoor",
+        "players": "multiple",
+        "guessed_tags": "camera_angle,shooting_hand",
+        "shooting_hand": "right"
+      }
+    },
+    {
+      "clip_id": "test06_t",
+      "file": "test06_t.mp4",
+      "sha256": "4f005a30612b145d3ed9af0cb168a0b41fd8d2dadb30c23a504e3556a5bf8517",
+      "size_bytes": 21426031,
+      "fps": 29.97002997002997,
+      "total_frames": 3057,
+      "width": 1280,
+      "height": 720,
+      "tags": {
+        "source": "web",
+        "split": "test",
+        "source_title": "How to Shoot Free Throws (Left Side View)",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "overlay_text": "yes",
+        "trimmed_from": "test06.mp4",
+        "trim_seconds": "2-104",
+        "guessed_tags": "shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test07",
+      "file": "test07.mp4",
+      "sha256": "8313b88f65bcf4789377f61d9d87ee6948daeb58c63ee38bfb63edbe769e3e21",
+      "size_bytes": 28840511,
+      "fps": 30.000919710891814,
+      "total_frames": 4034,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "source": "web",
+        "split": "test",
+        "footage": "game",
+        "setting": "outdoor",
+        "lighting": "dusk",
+        "players": "multiple"
+      }
+    },
+    {
+      "clip_id": "test08",
+      "file": "test08.mp4",
+      "sha256": "15b8aa63a1342265ac829ac3970e7afd5bc887eddc4af5dd90a60142d1bb9d89",
+      "size_bytes": 3076914,
+      "fps": 30.000925138660662,
+      "total_frames": 454,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "source": "own",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "lighting": "daylight",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test09",
+      "file": "test09.mp4",
+      "sha256": "65e78da65e6abc41d3dd43907827b2e95874c9ce4346444d7ad31ad0ab781d57",
+      "size_bytes": 2308999,
+      "fps": 30.000919909512557,
+      "total_frames": 337,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "source": "own",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "lighting": "daylight",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test10",
+      "file": "test10.mp4",
+      "sha256": "39e5597faa9e0b677cc9243f09a51e30eaf7bb26b06b0ce7dfcc57d4c47b2f0e",
+      "size_bytes": 2901106,
+      "fps": 30.00091337675386,
+      "total_frames": 427,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "source": "own",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "lighting": "daylight",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test11",
+      "file": "test11.mp4",
+      "sha256": "9cf1dd08ee88db2ec852c4af4957c54b7a729123fe602bc7d74666eeec395ebe",
+      "size_bytes": 4239430,
+      "fps": 30.000789070673356,
+      "total_frames": 621,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "source": "own",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "lighting": "daylight",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    },
+    {
+      "clip_id": "test12",
+      "file": "test12.mp4",
+      "sha256": "56d2c9f330f5b9a70caf8e26f6961bde5f5f3a04e65c362d51bace0834b3d5da",
+      "size_bytes": 3481327,
+      "fps": 30.00091264912266,
+      "total_frames": 515,
+      "width": 1024,
+      "height": 576,
+      "tags": {
+        "source": "own",
+        "split": "test",
+        "camera_angle": "side",
+        "setting": "outdoor",
+        "shooting_hand": "right",
+        "lighting": "daylight",
+        "guessed_tags": "camera_angle,shooting_hand"
+      }
+    }
+  ],
+  "limitations": [
+    "Clips are stored outside Git; this manifest holds relative names and hashes only.",
+    "total_frames and fps are OpenCV container values; the labelling tool counts decoded frames.",
+    "Tags are entered by hand and are not verified."
+  ]
+}

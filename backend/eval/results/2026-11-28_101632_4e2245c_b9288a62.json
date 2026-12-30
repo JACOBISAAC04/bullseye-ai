@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.4",
+  "created_at_utc": "2026-11-28T10:16:32+00:00",
+  "git_commit": "4e2245c",
+  "git_dirty": true,
+  "mode": "run",
+  "settings": {
+    "match_by": "release_frame",
+    "tolerance_frames": 5,
+    "error_sign": "predicted_minus_labelled"
+  },
+  "clips": [
+    {
+      "clip_id": "test06_t",
+      "job_id": "5a5e6865-f41f-4481-a54b-d04e6ddb7013",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 7,
+      "predicted_shots": 0,
+      "shots": {
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 7,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "release_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "start_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "end_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "set_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": null,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 0,
+        "abstained_unknown": 0,
+        "accuracy_all": null,
+        "accuracy_when_decided": null
+      },
+      "matches": [],
+      "unmatched_label_shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "unmatched_predicted_shots": []
+    }
+  ],
+  "totals": {
+    "clips": 1,
+    "labelled_shots": 7,
+    "predicted_shots": 0,
+    "shots": {
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 7,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+    },
+    "release_frame_error": {
+      "count": 0,
+      "median_abs": null,
+      "mean_abs": null,
+      "p90_abs": null,
+      "max_abs": null,
+      "mean_signed": null
+    },
+    "start_frame_error": {
+      "count": 0,
+      "median_abs": null,
+      "mean_abs": null,
+      "p90_abs": null,
+      "max_abs": null,
+      "mean_signed": null
+    },
+    "end_frame_error": {
+      "count": 0,
+      "median_abs": null,
+      "mean_abs": null,
+      "p90_abs": null,
+      "max_abs": null,
+      "mean_signed": null
+    },
+    "set_frame_error": {
+      "count": 0,
+      "median_abs": null,
+      "mean_abs": null,
+      "p90_abs": null,
+      "max_abs": null,
+      "mean_signed": null,
+      "matched_with_label": 0
+    },
+    "follow_through_frame_error": {
+      "count": 0,
+      "median_abs": null,
+      "mean_abs": null,
+      "p90_abs": null,
+      "max_abs": null,
+      "mean_signed": null,
+      "matched_with_label": 0
+    },
+    "arm_agreement": null,
+    "outcome": {
+      "confusion_label_by_prediction": {
+        "made": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 0
+        },
+        "missed": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 0
+        }
+      },
+      "evaluated_shots": 0,
+      "abstained_unknown": 0,
+      "accuracy_all": null,
+      "accuracy_when_decided": null
+    }
+  },
+  "limitations": [
+    "Run mode: every clip was run through the pipeline at git_commit; run.clips.<id>.ball_runtime records the ball engine actually used (OpenVINO GPU/CPU or PyTorch fallback), which can shift detections slightly.",
+    "Shots are matched by release frame only; start/end errors are measured on matched shots.",
+    "Set/follow-through error is scored only on matched shots where both label and prediction have the frame. Predictions without a top-level set_frame/follow_through_frame fall back to set.frame / follow_through.frame (the legacy start_frame / end_frame); matches record the basis used.",
+    "Follow-through error is PROVISIONAL: the follow_through_frame labels are claude-draft (unverified) and have not been verified by the owner.",
+    "Predicted outcome is read from a shot's 'outcome' field when present; the pipeline does not save one today, so predicted outcomes are 'unknown' (shot outcome is EXPERIMENTAL, D3).",
+    "Outcome accuracy uses only matched shots whose label has rim_visible true and outcome made or missed.",
+    "Labels are one person's judgement and are not cross-checked.",
+    "The working tree had uncommitted changes when this report was made."
+  ],
+  "run": {
+    "run_id": "2026-11-28_101632_4e2245c_b9288a62",
+    "output_root": "eval/runs/2026-11-28_101632_4e2245c_b9288a62",
+    "clips": {
+      "test06_t": {
+        "status": "completed",
+        "job_id": "5a5e6865-f41f-4481-a54b-d04e6ddb7013",
+        "seconds": 757.35,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 8.97,
+          "YOLO26": 154.2,
+          "POSE_AND_PHASES": 86.81,
+          "BALL_DETECTION": 75.36,
+          "HOOP_DETECTION": 269.11,
+          "SHOT_TRACKING": 132.4,
+          "METRICS": 0.01,
+          "RENDERING": 19.78,
+          "BROWSER_H264": 6.62,
+          "MEASURED_COACHING": 0.22,
+          "PHASE30_MECHANICS": 0.01,
+          "TOTAL_PIPELINE": 753.5
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      }
+    },
+    "skipped_unlabelled": [],
+    "split": null,
+    "splits": {
+      "test06_t": "test"
+    },
+    "env_flags": {
+      "BULLSEYE_PARALLEL_DETECTION": null,
+      "BULLSEYE_CROP_VISUALIZATION": null,
+      "BULLSEYE_HYBRID_VISUALIZATION": null,
+      "BULLSEYE_HOOP_IMGSZ": "1280"
+    },
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

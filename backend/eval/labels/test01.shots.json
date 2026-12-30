@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test01",
+  "source_sha256": "2f66b0ed1f73363d953ab96faa3e5eafe57b5a95592478cfc14c33af965f21cd",
+  "fps": 29.97002997002997,
+  "total_frames": 174,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "claude-draft",
+  "labelled_at_utc": "2026-11-27T18:12:30+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 50,
+      "set_frame": 60,
+      "release_frame": 63,
+      "end_frame": 91,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Holds ball at chest from frame 1; dip 40-50, ball rises from ~51 (start +-3). Set = ball at forehead 59-60. Ball on fingertips 62, off 63 (+-1). Ball enters rim 91, in net 92-94, out the bottom 95. Arm guessed: camera sees her left side; extended arm appears to be the far (right) arm, guide hand near chest. FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 65
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); NOT verified by the owner. All fields, including follow_through_frame, are claude-draft.",
+    "Clip is web footage (source tag in eval/manifest.json); camera angle and shooting hand tags are guesses."
+  ]
+}

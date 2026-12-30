@@ -1,0 +1,94 @@
+
+backend/hoop_frames/
+backend/hoop_frames_sample/
+
+# Local API credentials
+backend/.env
+# Deployment settings for compose.yaml (template: .env.example)
+/.env
+
+# BEGIN BULLSEYE PHASE 35F PRIVACY RULES
+
+# Uploaded videos and generated analysis artifacts.
+/backend/data/uploads/
+/backend/data/analyzed/
+
+# Locally generated video files.
+/backend/data/videos/*.mp4
+/backend/data/videos/*.mov
+/backend/data/videos/*.avi
+/backend/data/videos/*.mkv
+/backend/data/videos/*.webm
+
+# Authentication and rate-limiting databases.
+/backend/data/*.sqlite
+/backend/data/*.sqlite3
+/backend/data/*.db
+/backend/data/*.sqlite-shm
+/backend/data/*.sqlite-wal
+/backend/data/*.sqlite3-shm
+/backend/data/*.sqlite3-wal
+/backend/data/*.db-shm
+/backend/data/*.db-wal
+
+# Local frontend environment settings.
+/frontend/.env
+/frontend/.env.*
+
+# Local backend environment settings.
+/backend/.env
+/backend/.env.*
+
+# END BULLSEYE PHASE 35F PRIVACY RULES
+
+# BEGIN BULLSEYE LOCAL CLUTTER RULES (2026-11-22)
+
+# Editor/manual backup copies of source files.
+*.backup*
+*_backup
+*_backup_*
+*.bak
+*.original
+*.before_*
+*.broken
+*.phase6backup
+
+# Local backup folders.
+/local_backups/
+/backend/backups/
+/backend/local_backups/
+/backend/.bullseye_backups/
+# Data-volume archives (accounts, results): never commit.
+bullseye-data-*.tgz
+
+# Benchmark, experiment and diagnostic outputs (may contain private video frames).
+/backend/.bullseye_cloud_benchmark/
+/backend/.bullseye_phase29_real_runs/
+/backend/.bullseye_phase29_queue_runs/
+/backend/local_diagnostics/
+/backend/data/comparisons/
+/backend/*.log
+
+# Generated model exports (regenerate with: python -m tools.export_ball_openvino).
+/backend/app/models/ball_detector/ball_openvino_model/
+/backend/app/models/ball_detector/.ball_export_*/
+/backend/app/models/**/*.onnx
+
+# pip build cache.
+/backend/.pip-temp/
+
+# Frontend dependencies and build output.
+/frontend/node_modules/
+/frontend/dist/
+
+# END BULLSEYE LOCAL CLUTTER RULES
+
+# M1 evaluation clips live outside the repo (see backend/eval/manifest.json)
+/backend/eval/**/*.mp4
+/backend/eval/**/*.mov
+/backend/eval/runs/
+/backend/eval/frame_hashes.json
+
+# Weights that are not distributed with this repository (see README, "Ball model").
+/backend/app/models/ball_detector/*.pt
+/backend/app/models/hoop_detector/best.pt

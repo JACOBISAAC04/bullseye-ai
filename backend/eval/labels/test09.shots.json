@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test09",
+  "source_sha256": "65e78da65e6abc41d3dd43907827b2e95874c9ce4346444d7ad31ad0ab781d57",
+  "fps": 30.000919909512557,
+  "total_frames": 337,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "claude-draft",
+  "labelled_at_utc": "2026-11-28T10:52:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 1,
+      "set_frame": 9,
+      "release_frame": 13,
+      "end_frame": 40,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Clip starts mid-shot: ball at chest in frame 1 (true start earlier), so start_frame is the first frame. Set 9. Ball just above the hands 13 (+-1). Ball reaches the back of the rim 40 and drops through the net 41-45: make, high confidence. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 14
+    },
+    {
+      "shot_number": 2,
+      "start_frame": 218,
+      "set_frame": 225,
+      "release_frame": 231,
+      "end_frame": 259,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball at the waist 214-217, pulled up from 218 (+-2). Set 225. Ball just above the hands 231 (+-1). Ball reaches the rim 259 and goes through the net 260-268: make, high confidence. Slight camera sway. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 232
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); NOT verified by the owner. All fields, including follow_through_frame, are claude-draft.",
+    "Clip is the owner's own phone footage (source=own in eval/manifest.json); camera angle and shooting hand tags are guesses from frames."
+  ]
+}

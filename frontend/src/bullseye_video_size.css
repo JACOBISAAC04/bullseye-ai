@@ -1,0 +1,20 @@
+/* Bullseye: compact arcade animation on welcome/auth screens */
+.arcade-shell .bullseye-video-hero,
+.arcade-shell .pixel-basketball-stage {
+  width: min(100%, 480px) !important;
+  max-width: 480px !important;
+  margin-inline: auto !important;
+}
+
+.arcade-shell .bullseye-hero-video {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+}
+
+@media (max-width: 520px) {
+  .arcade-shell .bullseye-video-hero,
+  .arcade-shell .pixel-basketball-stage {
+    width: 100% !important;
+  }
+}

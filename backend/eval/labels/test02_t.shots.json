@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test02_t",
+  "source_sha256": "92c5ad86b164c7000cf14b0c31b0393c30b11fae8c1c1931ae41c33f1b8597ed",
+  "fps": 7.4933314614628665,
+  "total_frames": 360,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-27T19:06:01+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 46,
+      "set_frame": 53,
+      "release_frame": 55,
+      "end_frame": 61,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "7.5 fps: every mark is +-1 frame (~133 ms). Ball comes up from a dribble at 46. Set = ball overhead 53. Ball in hands 54, out of the top of the frame 55. Ball at rim 61, below net 63-65 (low confidence on make at this frame rate). Arm guessed. FT: Claude draft, verified by the owner 2026-11-28: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 56
+    },
+    {
+      "shot_number": 2,
+      "start_frame": 170,
+      "set_frame": 177,
+      "release_frame": 179,
+      "end_frame": 185,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "7.5 fps: every mark is +-1 frame. Lift from dribble 170. Set 177. Ball on fingertips 178, separated 179. Ball in rim 185, in net 186, below 187. Arm guessed. FT: Claude draft, verified by the owner 2026-11-28: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 180
+    },
+    {
+      "shot_number": 3,
+      "start_frame": 290,
+      "set_frame": 297,
+      "release_frame": 298,
+      "end_frame": 309,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "7.5 fps: every mark is +-1 frame. Lift from dribble 290. Set 297. Ball separated from hands 298. Ball hits the backboard above the rim 307-308, at rim 309, in net 310, below 311 (bank shot; make is low confidence). Arm guessed. FT: Claude draft, verified by the owner 2026-11-28: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 299
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); verified by the owner on 2026-11-28 (label_shots --resume), no corrections, including follow_through_frame.",
+    "Clip is web footage (source tag in eval/manifest.json); camera angle and shooting hand tags are guesses."
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "config": "a",
+  "ball_openvino": "ball_e30/ball_openvino_model",
+  "ball_pt": "ball_e30/best.pt",
+  "rim_pt": null,
+  "rim_point": null
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test08",
+  "source_sha256": "15b8aa63a1342265ac829ac3970e7afd5bc887eddc4af5dd90a60142d1bb9d89",
+  "fps": 30.000925138660662,
+  "total_frames": 454,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "claude-draft",
+  "labelled_at_utc": "2026-11-28T10:52:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 1,
+      "set_frame": 8,
+      "release_frame": 12,
+      "end_frame": 42,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Clip starts mid-shot: ball already at chest in frame 1 (true start earlier), so start_frame is the first frame. Set 8 (ball at forehead). Ball just above the hands 12 (+-1). Ball drops in at the back of the rim 42 and through the net 43-49: make, high confidence. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 13
+    },
+    {
+      "shot_number": 2,
+      "start_frame": 177,
+      "set_frame": 184,
+      "release_frame": 188,
+      "end_frame": 216,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball held at the waist 166-176, pulled up from 177 (+-2). Set 184. Ball separated from the fingertips 188 (+-1). Ball hits the front of the rim 216, bounces up, rolls on the rim 228-262 and drops through ~263-266: make, moderate confidence (long roll on the rim; small rim against bright sky). Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 189
+    },
+    {
+      "shot_number": 3,
+      "start_frame": 400,
+      "set_frame": 406,
+      "release_frame": 410,
+      "end_frame": 436,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball held low 380-399, pulled up from 400 (+-2). Set 406. Ball just above the hands 410 (+-1). Ball enters at the rim 436 and goes through the net 437-445: make, high confidence. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 411
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); NOT verified by the owner. All fields, including follow_through_frame, are claude-draft.",
+    "Clip is the owner's own phone footage (source=own in eval/manifest.json); camera angle and shooting hand tags are guesses from frames."
+  ]
+}

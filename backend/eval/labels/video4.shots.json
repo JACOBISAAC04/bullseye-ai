@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "video4",
+  "source_sha256": "be104803f9f77256166987f722f007d4d159c541076f8bfd99a7f1c0b798b001",
+  "fps": 25.0,
+  "total_frames": 216,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T13:28:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "set_frame": 58,
+      "rim_visible": true,
+      "notes": "Draft. Silhouette against sunset. Ball held at chest until ~47. Ball descends in front of backboard 106-110, at rim 111-112, out of the bottom of the net 117-119. Arm not clearly visible (silhouette). FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 48,
+      "release_frame": 62,
+      "end_frame": 111,
+      "outcome": "made",
+      "arm": "right",
+      "follow_through_frame": 64
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no Bullseye pipeline output consulted); verified unchanged by the owner with label_shots --resume on 2026-11-22; start and set frames are the least certain (about +-2 frames). This clip is split=dev: it was used while tuning the pipeline.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "video1",
+  "source_sha256": "e9a1dbcfe5435b46ac3eee72e29515529b98381a4e015982884c99c4c795d102",
+  "fps": 29.97002997002997,
+  "total_frames": 791,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T13:28:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "set_frame": 36,
+      "rim_visible": true,
+      "notes": "Draft. Hits backboard ~67, rebounds out to the left. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed. FT: small figure, wrist not resolvable.",
+      "start_frame": 22,
+      "release_frame": 40,
+      "end_frame": 67,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 41
+    },
+    {
+      "shot_number": 2,
+      "set_frame": 191,
+      "rim_visible": true,
+      "notes": "Draft. Hits backboard ~223, rebounds out to the left. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 181,
+      "release_frame": 195,
+      "end_frame": 223,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 196
+    },
+    {
+      "shot_number": 3,
+      "set_frame": 490,
+      "rim_visible": true,
+      "notes": "Draft. Hits backboard ~523, rebounds out to the left. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 480,
+      "release_frame": 494,
+      "end_frame": 523,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 495
+    },
+    {
+      "shot_number": 4,
+      "set_frame": 648,
+      "rim_visible": true,
+      "notes": "Draft. Hits backboard/rim ~682, rebounds up and left. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 638,
+      "release_frame": 651,
+      "end_frame": 682,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 652
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no Bullseye pipeline output consulted); verified unchanged by the owner with label_shots --resume on 2026-11-22; start and set frames are the least certain (about +-2 frames). This clip is split=dev: it was used while tuning the pipeline.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

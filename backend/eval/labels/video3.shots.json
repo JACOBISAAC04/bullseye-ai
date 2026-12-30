@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "video3",
+  "source_sha256": "b7057cfaec1e209b10d67210e4a612208aa4d598d895e5651f9bc871e611e86b",
+  "fps": 23.976,
+  "total_frames": 502,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T08:58:22+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 98,
+      "set_frame": 107,
+      "release_frame": 111,
+      "end_frame": 137,
+      "outcome": "missed",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Draft from frames only. Start = lift from low hold (+-2). Ball at fingertips 110, clearly off 111. Hits back rim ~137, pops up right 138-143, falls outside net 144-153. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "follow_through_frame": 112
+    },
+    {
+      "shot_number": 2,
+      "start_frame": 387,
+      "set_frame": 393,
+      "release_frame": 397,
+      "end_frame": 421,
+      "outcome": "missed",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Draft from frames only. Start = lift from low hold (+-2). Ball at fingertips 396, off 397. Reaches back rim ~421, bounces up and right 422-431, falls outside net. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "follow_through_frame": 398
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted while labelling, though the pipeline's earlier frame numbers had been seen in the same session); verified unchanged by the owner with label_shots --resume on 2026-11-22.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

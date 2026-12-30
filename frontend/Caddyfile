@@ -1,0 +1,35 @@
+# SITE_ADDRESS: "localhost" (local HTTPS with Caddy's own CA) or the public
+# domain on the VM (automatic Let's Encrypt certificate). Set in .env.
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	# Only the API prefixes the frontend uses. /docs and /openapi.json are not exposed.
+	# Only the upload route may send a large body (security review R2).
+	handle /video/analyze {
+		request_body {
+			max_size {$MAX_UPLOAD_BYTES:262144000}
+		}
+		reverse_proxy backend:8000
+	}
+	@api path /video/* /auth/* /coach/* /api/*
+	handle @api {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

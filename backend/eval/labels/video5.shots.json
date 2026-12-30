@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "video5",
+  "source_sha256": "5af98001b4495c9c7fb99174e21660e2c3d83744ef3cb037bdd51f65523803fe",
+  "fps": 29.932163088327854,
+  "total_frames": 428,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T13:28:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "set_frame": 366,
+      "rim_visible": true,
+      "notes": "Draft. Several camera angles; only one attempt (frames 1-200 are close-ups and a static wide view). Camera pans during release; release 374 +-2. Ball reaches rim 396, in net 397-400, below net 401-403. Agrees with the owner earlier video5_shot_ground_truth.json (made, 385-410). FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed. FT +-2 (camera pans).",
+      "start_frame": 361,
+      "release_frame": 374,
+      "end_frame": 396,
+      "outcome": "made",
+      "arm": "right",
+      "follow_through_frame": 376
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no Bullseye pipeline output consulted); verified unchanged by the owner with label_shots --resume on 2026-11-22; start and set frames are the least certain (about +-2 frames). This clip is split=dev: it was used while tuning the pipeline.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

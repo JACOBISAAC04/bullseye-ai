@@ -1,0 +1,1507 @@
+{
+  "schema_version": "1.4",
+  "created_at_utc": "2026-12-05T05:14:12+00:00",
+  "git_commit": "b74d362",
+  "git_dirty": false,
+  "mode": "run",
+  "settings": {
+    "match_by": "release_frame",
+    "tolerance_frames": 5,
+    "error_sign": "predicted_minus_labelled"
+  },
+  "clips": [
+    {
+      "clip_id": "test01",
+      "job_id": "d0d25f37-16ba-4a5c-8c62-3e28fbc3c514",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 1,
+        "mean_abs": 1.0,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 1.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 49,
+        "mean_abs": 49.0,
+        "p90_abs": 49,
+        "max_abs": 49,
+        "mean_signed": -49.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 1,
+        "mean_abs": 1.0,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": -1.0
+      },
+      "set_frame_error": {
+        "count": 1,
+        "median_abs": 5,
+        "mean_abs": 5.0,
+        "p90_abs": 5,
+        "max_abs": 5,
+        "mean_signed": -5.0,
+        "matched_with_label": 1
+      },
+      "follow_through_frame_error": {
+        "count": 1,
+        "median_abs": 0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0,
+        "matched_with_label": 1
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 1,
+          "start_error": -49,
+          "end_error": -1,
+          "set_error": -5,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 0,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "test02_t",
+      "job_id": "f72a3a4b-b393-4bad-b03d-c71a4b2ee28b",
+      "pipeline_status": "failed",
+      "source_sha256_verified": true,
+      "labelled_shots": 3,
+      "predicted_shots": 0,
+      "shots": {
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "release_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "start_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "end_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "set_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": null,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 0,
+        "abstained_unknown": 0,
+        "accuracy_all": null,
+        "accuracy_when_decided": null
+      },
+      "matches": [],
+      "unmatched_label_shots": [
+        1,
+        2,
+        3
+      ],
+      "unmatched_predicted_shots": [],
+      "pipeline_error": "VideoQualityError: resolution_too_low"
+    },
+    {
+      "clip_id": "test03",
+      "job_id": "c629cd9a-aa56-4242-9c9d-63ce1a20d12c",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 0,
+      "shots": {
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "release_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "start_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "end_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "set_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": null,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 0,
+        "abstained_unknown": 0,
+        "accuracy_all": null,
+        "accuracy_when_decided": null
+      },
+      "matches": [],
+      "unmatched_label_shots": [
+        1
+      ],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "test04",
+      "job_id": "b49a129d-bd20-4f34-bb6e-c0a47e9b1934",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 0,
+        "false_positives": 1,
+        "false_negatives": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "release_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "start_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "end_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "set_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": null,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 0,
+        "abstained_unknown": 0,
+        "accuracy_all": null,
+        "accuracy_when_decided": null
+      },
+      "matches": [],
+      "unmatched_label_shots": [
+        1
+      ],
+      "unmatched_predicted_shots": [
+        {
+          "shot_number": 1,
+          "release_frame": 93
+        }
+      ]
+    },
+    {
+      "clip_id": "test05",
+      "job_id": "edcdeae2-eb30-4c3b-94e5-bcaeb1cf3208",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 1,
+        "mean_abs": 1.0,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 1.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 8,
+        "mean_abs": 8.0,
+        "p90_abs": 8,
+        "max_abs": 8,
+        "mean_signed": 8.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 2,
+        "mean_abs": 2.0,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": -2.0
+      },
+      "set_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 1
+      },
+      "follow_through_frame_error": {
+        "count": 1,
+        "median_abs": 12,
+        "mean_abs": 12.0,
+        "p90_abs": 12,
+        "max_abs": 12,
+        "mean_signed": 12.0,
+        "matched_with_label": 1
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 1,
+          "start_error": 8,
+          "end_error": -2,
+          "set_error": null,
+          "predicted_set_basis": "phase_detection_unavailable",
+          "follow_through_error": 12,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "test06_t",
+      "job_id": "f02994ef-9b5b-4974-9c48-4b4140a1cc8e",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 7,
+      "predicted_shots": 0,
+      "shots": {
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 7,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "release_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "start_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "end_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "set_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": null,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 0,
+        "abstained_unknown": 0,
+        "accuracy_all": null,
+        "accuracy_when_decided": null
+      },
+      "matches": [],
+      "unmatched_label_shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "test08",
+      "job_id": "736a2937-8939-4c27-81fc-42bc0cbf2158",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 3,
+      "predicted_shots": 4,
+      "shots": {
+        "true_positives": 3,
+        "false_positives": 1,
+        "false_negatives": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571
+      },
+      "release_frame_error": {
+        "count": 3,
+        "median_abs": 0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0
+      },
+      "start_frame_error": {
+        "count": 3,
+        "median_abs": 23,
+        "mean_abs": 18.333333333333332,
+        "p90_abs": 30,
+        "max_abs": 30,
+        "mean_signed": -17.0
+      },
+      "end_frame_error": {
+        "count": 3,
+        "median_abs": 1,
+        "mean_abs": 1.3333333333333333,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": -1.3333333333333333
+      },
+      "set_frame_error": {
+        "count": 3,
+        "median_abs": 1,
+        "mean_abs": 1.6666666666666667,
+        "p90_abs": 4,
+        "max_abs": 4,
+        "mean_signed": -1.0,
+        "matched_with_label": 3
+      },
+      "follow_through_frame_error": {
+        "count": 3,
+        "median_abs": 1,
+        "mean_abs": 2.3333333333333335,
+        "p90_abs": 6,
+        "max_abs": 6,
+        "mean_signed": 2.3333333333333335,
+        "matched_with_label": 3
+      },
+      "arm_agreement": 0.6666666666666666,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 3
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 3,
+        "abstained_unknown": 3,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 0,
+          "start_error": 2,
+          "end_error": -1,
+          "set_error": 1,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 1,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 2,
+          "release_error": 0,
+          "start_error": -23,
+          "end_error": -1,
+          "set_error": -4,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 6,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": false,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 3,
+          "predicted_shot": 4,
+          "release_error": 0,
+          "start_error": -30,
+          "end_error": -2,
+          "set_error": 0,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 0,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": [
+        {
+          "shot_number": 3,
+          "release_frame": 321
+        }
+      ]
+    },
+    {
+      "clip_id": "test09",
+      "job_id": "d766d995-23de-4ac0-9c31-60dffd4d3bb1",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 2,
+      "predicted_shots": 2,
+      "shots": {
+        "true_positives": 2,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 2,
+        "median_abs": 0.5,
+        "mean_abs": 0.5,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": -0.5
+      },
+      "start_frame_error": {
+        "count": 2,
+        "median_abs": 6.5,
+        "mean_abs": 6.5,
+        "p90_abs": 13,
+        "max_abs": 13,
+        "mean_signed": -6.5
+      },
+      "end_frame_error": {
+        "count": 2,
+        "median_abs": 1.5,
+        "mean_abs": 1.5,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": -1.5
+      },
+      "set_frame_error": {
+        "count": 2,
+        "median_abs": 1.0,
+        "mean_abs": 1.0,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": -1.0,
+        "matched_with_label": 2
+      },
+      "follow_through_frame_error": {
+        "count": 2,
+        "median_abs": 0.0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0,
+        "matched_with_label": 2
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 2
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 2,
+        "abstained_unknown": 2,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 0,
+          "start_error": 0,
+          "end_error": -2,
+          "set_error": -2,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 0,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 2,
+          "release_error": -1,
+          "start_error": -13,
+          "end_error": -1,
+          "set_error": 0,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 0,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "test10",
+      "job_id": "613adb73-f901-40d1-8c15-0502e231c656",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 3,
+      "predicted_shots": 2,
+      "shots": {
+        "true_positives": 2,
+        "false_positives": 0,
+        "false_negatives": 1,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "release_frame_error": {
+        "count": 2,
+        "median_abs": 1.0,
+        "mean_abs": 1.0,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 0.0
+      },
+      "start_frame_error": {
+        "count": 2,
+        "median_abs": 24.0,
+        "mean_abs": 24.0,
+        "p90_abs": 28,
+        "max_abs": 28,
+        "mean_signed": -24.0
+      },
+      "end_frame_error": {
+        "count": 2,
+        "median_abs": 1.0,
+        "mean_abs": 1.0,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": -1.0
+      },
+      "set_frame_error": {
+        "count": 2,
+        "median_abs": 0.5,
+        "mean_abs": 0.5,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": -0.5,
+        "matched_with_label": 2
+      },
+      "follow_through_frame_error": {
+        "count": 2,
+        "median_abs": 0.5,
+        "mean_abs": 0.5,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 0.5,
+        "matched_with_label": 2
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 2
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 2,
+        "abstained_unknown": 2,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": -1,
+          "start_error": -20,
+          "end_error": -1,
+          "set_error": -1,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 0,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 2,
+          "release_error": 1,
+          "start_error": -28,
+          "end_error": -1,
+          "set_error": 0,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 1,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [
+        3
+      ],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "test11",
+      "job_id": "71333c82-26ab-4b37-9505-ae75e6bfab11",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 3,
+      "predicted_shots": 3,
+      "shots": {
+        "true_positives": 2,
+        "false_positives": 1,
+        "false_negatives": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      "release_frame_error": {
+        "count": 2,
+        "median_abs": 0.0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0
+      },
+      "start_frame_error": {
+        "count": 2,
+        "median_abs": 8.0,
+        "mean_abs": 8.0,
+        "p90_abs": 9,
+        "max_abs": 9,
+        "mean_signed": 8.0
+      },
+      "end_frame_error": {
+        "count": 2,
+        "median_abs": 1.5,
+        "mean_abs": 1.5,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": -1.5
+      },
+      "set_frame_error": {
+        "count": 2,
+        "median_abs": 2.0,
+        "mean_abs": 2.0,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": 2.0,
+        "matched_with_label": 2
+      },
+      "follow_through_frame_error": {
+        "count": 2,
+        "median_abs": 0.5,
+        "mean_abs": 0.5,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 0.5,
+        "matched_with_label": 2
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          }
+        },
+        "evaluated_shots": 2,
+        "abstained_unknown": 2,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 0,
+          "start_error": 7,
+          "end_error": -1,
+          "set_error": 2,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 1,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 3,
+          "release_error": 0,
+          "start_error": 9,
+          "end_error": -2,
+          "set_error": 2,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 0,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [
+        3
+      ],
+      "unmatched_predicted_shots": [
+        {
+          "shot_number": 2,
+          "release_frame": 112
+        }
+      ]
+    },
+    {
+      "clip_id": "test12",
+      "job_id": "8dd5b4f7-6e84-4879-82fa-3e47a88ccbf5",
+      "pipeline_status": "completed",
+      "source_sha256_verified": true,
+      "labelled_shots": 3,
+      "predicted_shots": 3,
+      "shots": {
+        "true_positives": 3,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 3,
+        "median_abs": 0,
+        "mean_abs": 0.3333333333333333,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": -0.3333333333333333
+      },
+      "start_frame_error": {
+        "count": 3,
+        "median_abs": 8,
+        "mean_abs": 7.666666666666667,
+        "p90_abs": 9,
+        "max_abs": 9,
+        "mean_signed": -2.3333333333333335
+      },
+      "end_frame_error": {
+        "count": 3,
+        "median_abs": 2,
+        "mean_abs": 1.3333333333333333,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": 0.0
+      },
+      "set_frame_error": {
+        "count": 3,
+        "median_abs": 1,
+        "mean_abs": 1.3333333333333333,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": 0.6666666666666666,
+        "matched_with_label": 3
+      },
+      "follow_through_frame_error": {
+        "count": 3,
+        "median_abs": 1,
+        "mean_abs": 0.6666666666666666,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 0.6666666666666666,
+        "matched_with_label": 3
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 3
+          }
+        },
+        "evaluated_shots": 3,
+        "abstained_unknown": 3,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": -1,
+          "start_error": -9,
+          "end_error": -2,
+          "set_error": -1,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 1,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 2,
+          "release_error": 0,
+          "start_error": -6,
+          "end_error": 0,
+          "set_error": 1,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 1,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 3,
+          "predicted_shot": 3,
+          "release_error": 0,
+          "start_error": 8,
+          "end_error": 2,
+          "set_error": 2,
+          "predicted_set_basis": "phase_detection",
+          "follow_through_error": 0,
+          "predicted_follow_through_basis": "phase_detection",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    }
+  ],
+  "totals": {
+    "clips": 11,
+    "labelled_shots": 28,
+    "predicted_shots": 17,
+    "shots": {
+      "true_positives": 14,
+      "false_positives": 3,
+      "false_negatives": 14,
+      "precision": 0.8235294117647058,
+      "recall": 0.5,
+      "f1": 0.6222222222222222
+    },
+    "release_frame_error": {
+      "count": 14,
+      "median_abs": 0.0,
+      "mean_abs": 0.42857142857142855,
+      "p90_abs": 1,
+      "max_abs": 1,
+      "mean_signed": 0.0
+    },
+    "start_frame_error": {
+      "count": 14,
+      "median_abs": 9.0,
+      "mean_abs": 15.142857142857142,
+      "p90_abs": 30,
+      "max_abs": 49,
+      "mean_signed": -10.285714285714286
+    },
+    "end_frame_error": {
+      "count": 14,
+      "median_abs": 1.0,
+      "mean_abs": 1.3571428571428572,
+      "p90_abs": 2,
+      "max_abs": 2,
+      "mean_signed": -1.0714285714285714
+    },
+    "set_frame_error": {
+      "count": 13,
+      "median_abs": 1,
+      "mean_abs": 1.6153846153846154,
+      "p90_abs": 4,
+      "max_abs": 5,
+      "mean_signed": -0.38461538461538464,
+      "matched_with_label": 14
+    },
+    "follow_through_frame_error": {
+      "count": 14,
+      "median_abs": 0.5,
+      "mean_abs": 1.6428571428571428,
+      "p90_abs": 6,
+      "max_abs": 12,
+      "mean_signed": 1.6428571428571428,
+      "matched_with_label": 14
+    },
+    "arm_agreement": 0.9285714285714286,
+    "outcome": {
+      "confusion_label_by_prediction": {
+        "made": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 9
+        },
+        "missed": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 5
+        }
+      },
+      "evaluated_shots": 14,
+      "abstained_unknown": 14,
+      "accuracy_all": 0.0,
+      "accuracy_when_decided": null
+    }
+  },
+  "limitations": [
+    "Run mode: every clip was run through the pipeline at git_commit; run.clips.<id>.ball_runtime records the ball engine actually used (OpenVINO GPU/CPU or PyTorch fallback), which can shift detections slightly.",
+    "Shots are matched by release frame only; start/end errors are measured on matched shots.",
+    "Set/follow-through error is scored only on matched shots where both label and prediction have the frame. Predictions without a top-level set_frame/follow_through_frame fall back to set.frame / follow_through.frame (the legacy start_frame / end_frame); matches record the basis used.",
+    "Follow-through error is PROVISIONAL: the follow_through_frame labels are claude-draft (unverified) and have not been verified by the owner.",
+    "Predicted outcome is read from a shot's 'outcome' field when present; the pipeline does not save one today, so predicted outcomes are 'unknown' (shot outcome is EXPERIMENTAL, D3).",
+    "Outcome accuracy uses only matched shots whose label has rim_visible true and outcome made or missed.",
+    "Labels are one person's judgement and are not cross-checked.",
+    "The pipeline failed on: test02_t; their labelled shots are counted as missed.",
+    "Manifest clips without labels were not run: test07"
+  ],
+  "run": {
+    "run_id": "2026-12-05_051412_b74d362_06458329",
+    "output_root": "eval/runs/swap_2026-12-05/runs/2026-12-05_051412_b74d362_06458329",
+    "clips": {
+      "test01": {
+        "status": "completed",
+        "job_id": "d0d25f37-16ba-4a5c-8c62-3e28fbc3c514",
+        "seconds": 130.4,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 16.93,
+          "YOLO26": 42.19,
+          "POSE_AND_PHASES": 23.0,
+          "BALL_DETECTION": 10.02,
+          "HOOP_DETECTION": 25.85,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.02,
+          "RENDERING": 5.16,
+          "BROWSER_H264": 2.34,
+          "MEASURED_COACHING": 0.11,
+          "PHASE30_MECHANICS": 1.92,
+          "TOTAL_PIPELINE": 127.53
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test02_t": {
+        "status": "failed",
+        "job_id": "f72a3a4b-b393-4bad-b03d-c71a4b2ee28b",
+        "seconds": 0.06,
+        "stage_timings": null,
+        "ball_runtime": null,
+        "error": "VideoQualityError: resolution_too_low"
+      },
+      "test03": {
+        "status": "completed",
+        "job_id": "c629cd9a-aa56-4242-9c9d-63ce1a20d12c",
+        "seconds": 85.9,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 7.95,
+          "YOLO26": 19.83,
+          "POSE_AND_PHASES": 15.9,
+          "BALL_DETECTION": 13.81,
+          "HOOP_DETECTION": 25.27,
+          "SHOT_TRACKING": 0.05,
+          "METRICS": 0.01,
+          "RENDERING": 1.87,
+          "BROWSER_H264": 1.14,
+          "MEASURED_COACHING": 0.03,
+          "PHASE30_MECHANICS": 0.0,
+          "TOTAL_PIPELINE": 85.85
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test04": {
+        "status": "completed",
+        "job_id": "b49a129d-bd20-4f34-bb6e-c0a47e9b1934",
+        "seconds": 111.29,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 7.77,
+          "YOLO26": 33.01,
+          "POSE_AND_PHASES": 20.81,
+          "BALL_DETECTION": 17.28,
+          "HOOP_DETECTION": 27.53,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.01,
+          "RENDERING": 2.61,
+          "BROWSER_H264": 0.87,
+          "MEASURED_COACHING": 0.08,
+          "PHASE30_MECHANICS": 1.27,
+          "TOTAL_PIPELINE": 111.24
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test05": {
+        "status": "completed",
+        "job_id": "edcdeae2-eb30-4c3b-94e5-bcaeb1cf3208",
+        "seconds": 120.41,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 8.48,
+          "YOLO26": 30.05,
+          "POSE_AND_PHASES": 25.7,
+          "BALL_DETECTION": 22.2,
+          "HOOP_DETECTION": 32.11,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.01,
+          "RENDERING": 0.83,
+          "BROWSER_H264": 0.36,
+          "MEASURED_COACHING": 0.04,
+          "PHASE30_MECHANICS": 0.6,
+          "TOTAL_PIPELINE": 120.38
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test06_t": {
+        "status": "completed",
+        "job_id": "f02994ef-9b5b-4974-9c48-4b4140a1cc8e",
+        "seconds": 1335.29,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 8.65,
+          "YOLO26": 350.3,
+          "POSE_AND_PHASES": 134.84,
+          "BALL_DETECTION": 198.84,
+          "HOOP_DETECTION": 338.78,
+          "SHOT_TRACKING": 252.46,
+          "METRICS": 0.04,
+          "RENDERING": 43.78,
+          "BROWSER_H264": 7.3,
+          "MEASURED_COACHING": 0.27,
+          "PHASE30_MECHANICS": 0.0,
+          "TOTAL_PIPELINE": 1335.25
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test08": {
+        "status": "completed",
+        "job_id": "736a2937-8939-4c27-81fc-42bc0cbf2158",
+        "seconds": 165.3,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 6.26,
+          "YOLO26": 43.58,
+          "POSE_AND_PHASES": 18.31,
+          "BALL_DETECTION": 39.61,
+          "HOOP_DETECTION": 44.75,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.02,
+          "RENDERING": 6.94,
+          "BROWSER_H264": 1.59,
+          "MEASURED_COACHING": 0.28,
+          "PHASE30_MECHANICS": 3.91,
+          "TOTAL_PIPELINE": 165.24
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test09": {
+        "status": "completed",
+        "job_id": "d766d995-23de-4ac0-9c31-60dffd4d3bb1",
+        "seconds": 97.57,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 6.15,
+          "YOLO26": 31.25,
+          "POSE_AND_PHASES": 19.11,
+          "BALL_DETECTION": 11.23,
+          "HOOP_DETECTION": 21.7,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.02,
+          "RENDERING": 4.6,
+          "BROWSER_H264": 1.16,
+          "MEASURED_COACHING": 0.11,
+          "PHASE30_MECHANICS": 2.15,
+          "TOTAL_PIPELINE": 97.51
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test10": {
+        "status": "completed",
+        "job_id": "613adb73-f901-40d1-8c15-0502e231c656",
+        "seconds": 151.3,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 7.6,
+          "YOLO26": 49.55,
+          "POSE_AND_PHASES": 26.69,
+          "BALL_DETECTION": 19.94,
+          "HOOP_DETECTION": 37.83,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.02,
+          "RENDERING": 5.95,
+          "BROWSER_H264": 1.31,
+          "MEASURED_COACHING": 0.15,
+          "PHASE30_MECHANICS": 2.2,
+          "TOTAL_PIPELINE": 151.24
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test11": {
+        "status": "completed",
+        "job_id": "71333c82-26ab-4b37-9505-ae75e6bfab11",
+        "seconds": 152.92,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 4.97,
+          "YOLO26": 46.29,
+          "POSE_AND_PHASES": 43.79,
+          "BALL_DETECTION": 20.57,
+          "HOOP_DETECTION": 29.48,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.09,
+          "RENDERING": 4.88,
+          "BROWSER_H264": 1.08,
+          "MEASURED_COACHING": 0.08,
+          "PHASE30_MECHANICS": 1.63,
+          "TOTAL_PIPELINE": 152.87
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      },
+      "test12": {
+        "status": "completed",
+        "job_id": "8dd5b4f7-6e84-4879-82fa-3e47a88ccbf5",
+        "seconds": 88.84,
+        "stage_timings": {
+          "INPUT_QUALITY_PRECHECK": 3.61,
+          "YOLO26": 24.58,
+          "POSE_AND_PHASES": 15.32,
+          "BALL_DETECTION": 12.7,
+          "HOOP_DETECTION": 25.88,
+          "SHOT_TRACKING": 0.0,
+          "METRICS": 0.02,
+          "RENDERING": 3.1,
+          "BROWSER_H264": 1.03,
+          "MEASURED_COACHING": 0.1,
+          "PHASE30_MECHANICS": 2.45,
+          "TOTAL_PIPELINE": 88.8
+        },
+        "ball_runtime": {
+          "requested": "openvino_gpu",
+          "effective": "openvino_gpu",
+          "device": "intel:gpu"
+        },
+        "error": null
+      }
+    },
+    "skipped_unlabelled": [
+      "test07"
+    ],
+    "split": "test",
+    "splits": {
+      "test01": "test",
+      "test02_t": "test",
+      "test03": "test",
+      "test04": "test",
+      "test05": "test",
+      "test06_t": "test",
+      "test08": "test",
+      "test09": "test",
+      "test10": "test",
+      "test11": "test",
+      "test12": "test"
+    },
+    "env_flags": {
+      "BULLSEYE_PARALLEL_DETECTION": null,
+      "BULLSEYE_CROP_VISUALIZATION": null,
+      "BULLSEYE_HYBRID_VISUALIZATION": null,
+      "BULLSEYE_HOOP_IMGSZ": null
+    },
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

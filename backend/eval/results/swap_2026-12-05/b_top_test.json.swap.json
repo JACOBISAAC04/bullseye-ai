@@ -1,0 +1,7 @@
+{
+  "config": "b_top",
+  "ball_openvino": "ball_e30/ball_openvino_model",
+  "ball_pt": "ball_e30/best.pt",
+  "rim_pt": "rim_e19/best.pt",
+  "rim_point": "top_centre_h032w"
+}

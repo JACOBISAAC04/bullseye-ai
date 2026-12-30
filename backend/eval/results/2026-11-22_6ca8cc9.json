@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0",
+  "created_at_utc": "2026-11-22T09:01:25+00:00",
+  "git_commit": "6ca8cc9",
+  "git_dirty": false,
+  "mode": "saved_results",
+  "settings": {
+    "match_by": "release_frame",
+    "tolerance_frames": 5,
+    "error_sign": "predicted_minus_labelled"
+  },
+  "clips": [
+    {
+      "clip_id": "video3",
+      "job_id": "73750cc6-6921-406d-971c-bf668f2448f9",
+      "source_sha256_verified": true,
+      "labelled_shots": 2,
+      "predicted_shots": 2,
+      "shots": {
+        "true_positives": 2,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 2,
+        "median_abs": 2.0,
+        "mean_abs": 2.0,
+        "p90_abs": 3,
+        "max_abs": 3,
+        "mean_signed": -2.0
+      },
+      "start_frame_error": {
+        "count": 2,
+        "median_abs": 27.5,
+        "mean_abs": 27.5,
+        "p90_abs": 28,
+        "max_abs": 28,
+        "mean_signed": -27.5
+      },
+      "end_frame_error": {
+        "count": 2,
+        "median_abs": 3.0,
+        "mean_abs": 3.0,
+        "p90_abs": 4,
+        "max_abs": 4,
+        "mean_signed": -3.0
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 2
+          }
+        },
+        "evaluated_shots": 2,
+        "abstained_unknown": 2,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": -3,
+          "start_error": -28,
+          "end_error": -4,
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 2,
+          "release_error": -1,
+          "start_error": -27,
+          "end_error": -2,
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video8",
+      "job_id": "d9e06157-ac01-460d-a96b-375e7edb6370",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 2,
+        "mean_abs": 2.0,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": 2.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 17,
+        "mean_abs": 17.0,
+        "p90_abs": 17,
+        "max_abs": 17,
+        "mean_signed": 17.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 2,
+          "start_error": 17,
+          "end_error": 0,
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    }
+  ],
+  "totals": {
+    "clips": 2,
+    "labelled_shots": 3,
+    "predicted_shots": 3,
+    "shots": {
+      "true_positives": 3,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "release_frame_error": {
+      "count": 3,
+      "median_abs": 2,
+      "mean_abs": 2.0,
+      "p90_abs": 3,
+      "max_abs": 3,
+      "mean_signed": -0.6666666666666666
+    },
+    "start_frame_error": {
+      "count": 3,
+      "median_abs": 27,
+      "mean_abs": 24.0,
+      "p90_abs": 28,
+      "max_abs": 28,
+      "mean_signed": -12.666666666666666
+    },
+    "end_frame_error": {
+      "count": 3,
+      "median_abs": 2,
+      "mean_abs": 2.0,
+      "p90_abs": 4,
+      "max_abs": 4,
+      "mean_signed": -2.0
+    },
+    "arm_agreement": 1.0,
+    "outcome": {
+      "confusion_label_by_prediction": {
+        "made": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 1
+        },
+        "missed": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 2
+        }
+      },
+      "evaluated_shots": 3,
+      "abstained_unknown": 3,
+      "accuracy_all": 0.0,
+      "accuracy_when_decided": null
+    }
+  },
+  "limitations": [
+    "Saved-results mode: predictions come from shooting_metrics.json of finished jobs; nothing is re-run, so results reflect the code version that produced each job, not necessarily the current commit.",
+    "Shots are matched by release frame only; start/end errors are measured on matched shots.",
+    "Set-point error is not reported: the tracker has no set frame yet (bug B3).",
+    "Predicted outcome is read from a shot's 'outcome' field when present; the pipeline does not save one today, so predicted outcomes are 'unknown' (shot outcome is EXPERIMENTAL, D3).",
+    "Outcome accuracy uses only matched shots whose label has rim_visible true and outcome made or missed.",
+    "Labels are one person's judgement and are not cross-checked."
+  ]
+}

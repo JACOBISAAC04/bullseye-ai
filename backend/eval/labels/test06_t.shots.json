@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test06_t",
+  "source_sha256": "4f005a30612b145d3ed9af0cb168a0b41fd8d2dadb30c23a504e3556a5bf8517",
+  "fps": 29.97002997002997,
+  "total_frames": 3057,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "claude-draft",
+  "labelled_at_utc": "2026-11-27T18:30:22+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 232,
+      "set_frame": 248,
+      "release_frame": 252,
+      "end_frame": 284,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Lift from chest 232 (+-2). Set 248. Ball on fingertips 251, leaving 252 (+-1). At rim 284, in net 285-288. Arm guessed (camera on his left side, per the video title). FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 254
+    },
+    {
+      "shot_number": 2,
+      "start_frame": 652,
+      "set_frame": 666,
+      "release_frame": 669,
+      "end_frame": 699,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Lift 652. Set 666. Leaving fingertips 669. At rim 699, in net 700-702. Arm guessed. FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 671
+    },
+    {
+      "shot_number": 3,
+      "start_frame": 1087,
+      "set_frame": 1102,
+      "release_frame": 1105,
+      "end_frame": 1134,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Lift 1087. Set 1102. Leaving fingertips 1105. At rim 1134, in net 1135-1137. Arm guessed. FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 1107
+    },
+    {
+      "shot_number": 4,
+      "start_frame": 1482,
+      "set_frame": 1497,
+      "release_frame": 1502,
+      "end_frame": 1532,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Lift 1482. Set 1497. Leaving fingertips 1502. At rim 1532, rolls on the rim 1533-1541, through the net 1542-1545. Arm guessed. FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 1504
+    },
+    {
+      "shot_number": 5,
+      "start_frame": 1957,
+      "set_frame": 1971,
+      "release_frame": 1976,
+      "end_frame": 2005,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Lift 1957. Set 1971. Leaving fingertips 1976. At rim 2005, in net 2006-2010. Arm guessed. FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 1978
+    },
+    {
+      "shot_number": 6,
+      "start_frame": 2493,
+      "set_frame": 2507,
+      "release_frame": 2515,
+      "end_frame": 2546,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Lift 2493. Set 2507. Leaving fingertips 2515. At back rim 2546, in net 2547-2550. Arm guessed. FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 2517
+    },
+    {
+      "shot_number": 7,
+      "start_frame": 2950,
+      "set_frame": 2966,
+      "release_frame": 2970,
+      "end_frame": 3001,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Lift 2950. Set 2966. Leaving fingertips 2970. At back rim 3001, in net 3002-3007. Arm guessed. FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 2972
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); NOT verified by the owner. All fields, including follow_through_frame, are claude-draft.",
+    "Clip is web footage (source tag in eval/manifest.json); camera angle and shooting hand tags are guesses.",
+    "2026-11-28: clip re-trimmed to 2-104 s (end title card removed); frames 1-3057 decode identically to the earlier 2-105 s trim, so frame numbers are unchanged."
+  ]
+}

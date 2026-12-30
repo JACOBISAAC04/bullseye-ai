@@ -1,0 +1,397 @@
+/* Original Bullseye pixel-maze visual system.
+   Inspired by classic mobile arcade design, without game assets. */
+
+.arcade-shell {
+  --arcade-yellow: #ffec00;
+  --arcade-cyan: #00f6f0;
+  --arcade-pink: #ff1694;
+  --arcade-purple: #a338fa;
+  --arcade-ink: #050508;
+  background: #050508 !important;
+  color: #ffffff !important;
+  font-family: "Courier New", monospace !important;
+  padding: 18px 16px 48px !important;
+}
+
+.arcade-wrap {
+  max-width: 1080px !important;
+}
+
+.arcade-topline {
+  margin-bottom: 20px !important;
+  padding: 10px 0 14px;
+  border-bottom: 4px solid #ffec00;
+  color: #ffec00 !important;
+  font-size: 12px !important;
+  letter-spacing: .08em !important;
+  font-weight: 900 !important;
+}
+
+.arcade-status {
+  color: #00f6f0 !important;
+}
+
+.arcade-stage {
+  background: #050508 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 12px 0 26px !important;
+  overflow: visible !important;
+  text-align: center;
+}
+
+.arcade-stage::before,
+.arcade-stage::after {
+  display: none !important;
+}
+
+.arcade-eyebrow {
+  display: inline-block;
+  padding: 8px 16px;
+  background: #ffec00;
+  color: #050508 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  letter-spacing: .12em !important;
+}
+
+.arcade-title {
+  margin: 26px 0 8px !important;
+  color: #ffec00 !important;
+  font-family: "Courier New", monospace !important;
+  font-size: clamp(42px, 10vw, 110px) !important;
+  font-weight: 1000 !important;
+  line-height: 1 !important;
+  letter-spacing: -.09em !important;
+  text-shadow:
+    0 7px 0 #ff1694,
+    0 13px 0 #53156f !important;
+  animation: mask-title-float 2.4s ease-in-out infinite;
+}
+
+.arcade-subtitle {
+  margin: 25px auto 22px !important;
+  max-width: 740px !important;
+  color: #ffffff !important;
+  font-size: clamp(12px, 1.6vw, 16px) !important;
+  font-weight: 900;
+  letter-spacing: .07em;
+  line-height: 1.6 !important;
+}
+
+.mask-game-scene {
+  width: min(100%, 670px);
+  margin: 24px auto 28px;
+  padding: 10px;
+  background: #08070e;
+  border: 5px solid #ffec00;
+  box-shadow: 8px 8px 0 #ff1694;
+}
+
+.mask-scene-hud,
+.mask-scene-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  color: #ffec00;
+  font-size: clamp(10px, 1.5vw, 13px);
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.mask-scene-caption {
+  color: #00f6f0;
+}
+
+.mask-maze {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 2px;
+  background: #08070e;
+  padding: 6px;
+  aspect-ratio: 14 / 6;
+}
+
+.mask-cell {
+  position: relative;
+  background: #08070e;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mask-cell.wall {
+  background: #ff1694;
+  box-shadow: inset -4px -4px 0 #98146c;
+}
+
+.mask-cell.dot::after {
+  content: "";
+  position: absolute;
+  width: 19%;
+  aspect-ratio: 1;
+  background: #ffec00;
+  top: 40%;
+  left: 40%;
+}
+
+.mask-cell.player {
+  background: #ffec00;
+  box-shadow: inset -5px -5px 0 #b68d00;
+  animation: mask-player-pulse 1.3s steps(2, end) infinite;
+}
+
+.mask-cell.player::after {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  background: #050508;
+}
+
+.mask-cell.hoop {
+  background: #00f6f0;
+  box-shadow: inset -5px -5px 0 #007c9d;
+}
+
+.mask-cell.hoop::after {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  border: 3px solid #050508;
+}
+
+.arcade-section-title {
+  color: #ffffff !important;
+  font-size: clamp(18px, 3vw, 27px) !important;
+  font-weight: 900 !important;
+  letter-spacing: .14em !important;
+  margin: 32px 0 20px !important;
+}
+
+.arcade-modes {
+  max-width: 730px;
+  margin: 0 auto;
+  gap: 18px !important;
+}
+
+.arcade-mode,
+.arcade-mode.coach {
+  position: relative;
+  min-height: 175px !important;
+  padding: 20px !important;
+  background: #ffec00 !important;
+  border: 5px solid #ffec00 !important;
+  color: #050508 !important;
+  box-shadow: 7px 7px 0 #ff1694 !important;
+  text-align: center !important;
+  transition: transform .13s steps(2, end), box-shadow .13s steps(2, end) !important;
+}
+
+.arcade-mode.coach {
+  box-shadow: 7px 7px 0 #00f6f0 !important;
+}
+
+.arcade-mode:hover,
+.arcade-mode:focus-visible {
+  transform: translate(-4px, -4px) !important;
+  box-shadow: 11px 11px 0 #a338fa !important;
+}
+
+.arcade-mode-icon {
+  display: block !important;
+  margin: 0 0 6px !important;
+  color: #050508 !important;
+  font-size: 36px !important;
+  line-height: 1;
+}
+
+.arcade-mode strong {
+  color: #050508 !important;
+  font-size: clamp(23px, 3vw, 34px) !important;
+  font-weight: 1000 !important;
+  margin-bottom: 8px !important;
+  letter-spacing: -.05em;
+}
+
+.arcade-mode small {
+  color: #191500 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  font-weight: 800;
+}
+
+.arcade-form {
+  margin: 30px auto 0;
+  padding: 26px;
+  max-width: 490px !important;
+  background: #101019;
+  border: 4px solid #ff1694;
+  box-shadow: 7px 7px 0 #692080;
+  text-align: left;
+}
+
+.arcade-label {
+  color: #ffec00 !important;
+  font-weight: 900;
+}
+
+.arcade-input {
+  border: 3px solid #00f6f0 !important;
+  background: #050508 !important;
+  color: white !important;
+  border-radius: 0 !important;
+}
+
+.arcade-action {
+  background: #ffec00 !important;
+  color: #050508 !important;
+  border: 3px solid #ffec00 !important;
+  box-shadow: 5px 5px 0 #ff1694 !important;
+  font-weight: 1000 !important;
+}
+
+.arcade-actions {
+  justify-content: center;
+}
+
+.arcade-link {
+  color: #00f6f0 !important;
+}
+
+.arcade-footer {
+  color: #8e8e9e !important;
+  text-align: center;
+  font-size: 10px !important;
+  letter-spacing: .05em;
+}
+
+.arcade-shell .bullseye-app .hero,
+.arcade-shell .bullseye-app .panel {
+  background: #101019 !important;
+  border-width: 4px !important;
+  box-shadow: 6px 6px 0 #ff1694 !important;
+}
+
+.arcade-shell .bullseye-app .hero h1,
+.arcade-shell .bullseye-app .panel h2 {
+  color: #ffec00 !important;
+}
+
+.arcade-shell .bullseye-app .stats-grid > div {
+  background: #ffec00 !important;
+  color: #050508 !important;
+  border: 0 !important;
+  box-shadow: 5px 5px 0 #00f6f0 !important;
+}
+
+.arcade-shell .bullseye-app .stats-grid small,
+.arcade-shell .bullseye-app .stats-grid strong {
+  color: #050508 !important;
+}
+
+.arcade-shell .arcade-coach-picker {
+  border: 4px solid #00f6f0 !important;
+  background: #050508 !important;
+}
+
+@keyframes mask-title-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes mask-player-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(.7); }
+}
+
+@media (max-width: 640px) {
+  .arcade-shell { padding: 12px 12px 40px !important; }
+  .arcade-modes { grid-template-columns: 1fr !important; }
+  .arcade-mode { min-height: 130px !important; }
+  .mask-game-scene { box-shadow: 5px 5px 0 #ff1694; }
+  .mask-maze { gap: 1px; padding: 3px; }
+  .arcade-form { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-title,
+  .mask-cell.player {
+    animation: none !important;
+  }
+}
+
+/* Phase 45 final: reference-inspired neon pixel basketball hero */
+
+.pixel-basketball-stage.bullseye-reference-hero {
+  width: min(100%, 980px);
+  max-width: 100%;
+  margin: 20px auto 28px;
+  padding: 0;
+  border: 0;
+  background: #05051c;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.bullseye-reference-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 360;
+  background: #05051c;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 640px) {
+  .pixel-basketball-stage.bullseye-reference-hero {
+    width: 100%;
+    margin: 12px auto 20px;
+  }
+}
+/* Bullseye uploaded-video hero: replaces generated arcade artwork */
+.pixel-basketball-stage.bullseye-video-hero {
+  width: min(100%, 980px);
+  max-width: 100%;
+  margin: 20px auto 28px;
+  padding: 0;
+  background: #05051c;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.bullseye-hero-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  background: #05051c;
+}
+
+@media (max-width: 640px) {
+  .pixel-basketball-stage.bullseye-video-hero {
+    margin: 12px auto 20px;
+  }
+}
+/* Bullseye homepage video size override */
+.pixel-basketball-stage.bullseye-video-hero {
+  width: min(100%, 580px);
+  max-width: 100%;
+  margin: 24px auto 28px;
+}
+
+.bullseye-video-hero .bullseye-hero-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .pixel-basketball-stage.bullseye-video-hero {
+    width: 100%;
+    margin: 16px auto 22px;
+  }
+}

@@ -1,0 +1,906 @@
+{
+  "schema_version": "1.2",
+  "created_at_utc": "2026-11-22T15:16:49+00:00",
+  "git_commit": "4666b19",
+  "git_dirty": false,
+  "mode": "saved_results",
+  "settings": {
+    "match_by": "release_frame",
+    "tolerance_frames": 5,
+    "error_sign": "predicted_minus_labelled"
+  },
+  "clips": [
+    {
+      "clip_id": "player2",
+      "job_id": "player2",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": false,
+      "labelled_shots": 6,
+      "predicted_shots": 0,
+      "shots": {
+        "true_positives": 0,
+        "false_positives": 0,
+        "false_negatives": 6,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "release_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "start_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "end_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null
+      },
+      "set_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": null,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 0,
+        "abstained_unknown": 0,
+        "accuracy_all": null,
+        "accuracy_when_decided": null
+      },
+      "matches": [],
+      "unmatched_label_shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video1",
+      "job_id": "video1",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": true,
+      "labelled_shots": 4,
+      "predicted_shots": 4,
+      "shots": {
+        "true_positives": 4,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 4,
+        "median_abs": 0.0,
+        "mean_abs": 0.25,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 0.25
+      },
+      "start_frame_error": {
+        "count": 4,
+        "median_abs": 17.0,
+        "mean_abs": 16.0,
+        "p90_abs": 22,
+        "max_abs": 22,
+        "mean_signed": -16.0
+      },
+      "end_frame_error": {
+        "count": 4,
+        "median_abs": 3.0,
+        "mean_abs": 7.75,
+        "p90_abs": 23,
+        "max_abs": 23,
+        "mean_signed": 7.75
+      },
+      "set_frame_error": {
+        "count": 4,
+        "median_abs": 27.0,
+        "mean_abs": 27.0,
+        "p90_abs": 32,
+        "max_abs": 32,
+        "mean_signed": -27.0,
+        "matched_with_label": 4
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": 0.25,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 4
+          }
+        },
+        "evaluated_shots": 4,
+        "abstained_unknown": 4,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 0,
+          "start_error": -8,
+          "end_error": 3,
+          "set_error": -22,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": false,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 2,
+          "release_error": 0,
+          "start_error": -13,
+          "end_error": 2,
+          "set_error": -23,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": false,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 3,
+          "predicted_shot": 3,
+          "release_error": 0,
+          "start_error": -21,
+          "end_error": 3,
+          "set_error": -31,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": false,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 4,
+          "predicted_shot": 4,
+          "release_error": 1,
+          "start_error": -22,
+          "end_error": 23,
+          "set_error": -32,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video2",
+      "job_id": "video2",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 1,
+        "mean_abs": 1.0,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": 1.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 123,
+        "mean_abs": 123.0,
+        "p90_abs": 123,
+        "max_abs": 123,
+        "mean_signed": -123.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 4,
+        "mean_abs": 4.0,
+        "p90_abs": 4,
+        "max_abs": 4,
+        "mean_signed": -4.0
+      },
+      "set_frame_error": {
+        "count": 1,
+        "median_abs": 157,
+        "mean_abs": 157.0,
+        "p90_abs": 157,
+        "max_abs": 157,
+        "mean_signed": -157.0,
+        "matched_with_label": 1
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 1,
+          "start_error": -123,
+          "end_error": -4,
+          "set_error": -157,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video3",
+      "job_id": "video3",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": true,
+      "labelled_shots": 2,
+      "predicted_shots": 2,
+      "shots": {
+        "true_positives": 2,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 2,
+        "median_abs": 2.0,
+        "mean_abs": 2.0,
+        "p90_abs": 3,
+        "max_abs": 3,
+        "mean_signed": -2.0
+      },
+      "start_frame_error": {
+        "count": 2,
+        "median_abs": 27.5,
+        "mean_abs": 27.5,
+        "p90_abs": 28,
+        "max_abs": 28,
+        "mean_signed": -27.5
+      },
+      "end_frame_error": {
+        "count": 2,
+        "median_abs": 3.0,
+        "mean_abs": 3.0,
+        "p90_abs": 4,
+        "max_abs": 4,
+        "mean_signed": -3.0
+      },
+      "set_frame_error": {
+        "count": 2,
+        "median_abs": 35.0,
+        "mean_abs": 35.0,
+        "p90_abs": 37,
+        "max_abs": 37,
+        "mean_signed": -35.0,
+        "matched_with_label": 2
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 2
+          }
+        },
+        "evaluated_shots": 2,
+        "abstained_unknown": 2,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": -3,
+          "start_error": -28,
+          "end_error": -4,
+          "set_error": -37,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        },
+        {
+          "label_shot": 2,
+          "predicted_shot": 2,
+          "release_error": -1,
+          "start_error": -27,
+          "end_error": -2,
+          "set_error": -33,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video4",
+      "job_id": "video4",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 2,
+        "mean_abs": 2.0,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": 2.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 41,
+        "mean_abs": 41.0,
+        "p90_abs": 41,
+        "max_abs": 41,
+        "mean_signed": -41.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 7,
+        "mean_abs": 7.0,
+        "p90_abs": 7,
+        "max_abs": 7,
+        "mean_signed": -7.0
+      },
+      "set_frame_error": {
+        "count": 1,
+        "median_abs": 51,
+        "mean_abs": 51.0,
+        "p90_abs": 51,
+        "max_abs": 51,
+        "mean_signed": -51.0,
+        "matched_with_label": 1
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": 0.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 2,
+          "start_error": -41,
+          "end_error": -7,
+          "set_error": -51,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": false,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video5",
+      "job_id": "video5",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 3,
+        "mean_abs": 3.0,
+        "p90_abs": 3,
+        "max_abs": 3,
+        "mean_signed": 3.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 21,
+        "mean_abs": 21.0,
+        "p90_abs": 21,
+        "max_abs": 21,
+        "mean_signed": -21.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 3,
+        "mean_abs": 3.0,
+        "p90_abs": 3,
+        "max_abs": 3,
+        "mean_signed": -3.0
+      },
+      "set_frame_error": {
+        "count": 1,
+        "median_abs": 26,
+        "mean_abs": 26.0,
+        "p90_abs": 26,
+        "max_abs": 26,
+        "mean_signed": -26.0,
+        "matched_with_label": 1
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": 0.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 3,
+          "start_error": -21,
+          "end_error": -3,
+          "set_error": -26,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": false,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video6",
+      "job_id": "video6",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 32,
+        "mean_abs": 32.0,
+        "p90_abs": 32,
+        "max_abs": 32,
+        "mean_signed": -32.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 1,
+        "mean_abs": 1.0,
+        "p90_abs": 1,
+        "max_abs": 1,
+        "mean_signed": -1.0
+      },
+      "set_frame_error": {
+        "count": 1,
+        "median_abs": 38,
+        "mean_abs": 38.0,
+        "p90_abs": 38,
+        "max_abs": 38,
+        "mean_signed": -38.0,
+        "matched_with_label": 1
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 0,
+          "start_error": -32,
+          "end_error": -1,
+          "set_error": -38,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": true,
+          "label_outcome": "missed",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    },
+    {
+      "clip_id": "video8",
+      "job_id": "video8",
+      "pipeline_status": "saved_result",
+      "source_sha256_verified": true,
+      "labelled_shots": 1,
+      "predicted_shots": 1,
+      "shots": {
+        "true_positives": 1,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release_frame_error": {
+        "count": 1,
+        "median_abs": 2,
+        "mean_abs": 2.0,
+        "p90_abs": 2,
+        "max_abs": 2,
+        "mean_signed": 2.0
+      },
+      "start_frame_error": {
+        "count": 1,
+        "median_abs": 17,
+        "mean_abs": 17.0,
+        "p90_abs": 17,
+        "max_abs": 17,
+        "mean_signed": 17.0
+      },
+      "end_frame_error": {
+        "count": 1,
+        "median_abs": 0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0
+      },
+      "set_frame_error": {
+        "count": 1,
+        "median_abs": 0,
+        "mean_abs": 0.0,
+        "p90_abs": 0,
+        "max_abs": 0,
+        "mean_signed": 0.0,
+        "matched_with_label": 1
+      },
+      "follow_through_frame_error": {
+        "count": 0,
+        "median_abs": null,
+        "mean_abs": null,
+        "p90_abs": null,
+        "max_abs": null,
+        "mean_signed": null,
+        "matched_with_label": 0
+      },
+      "arm_agreement": 1.0,
+      "outcome": {
+        "confusion_label_by_prediction": {
+          "made": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 1
+          },
+          "missed": {
+            "made": 0,
+            "missed": 0,
+            "unknown": 0
+          }
+        },
+        "evaluated_shots": 1,
+        "abstained_unknown": 1,
+        "accuracy_all": 0.0,
+        "accuracy_when_decided": null
+      },
+      "matches": [
+        {
+          "label_shot": 1,
+          "predicted_shot": 1,
+          "release_error": 2,
+          "start_error": 17,
+          "end_error": 0,
+          "set_error": 0,
+          "predicted_set_basis": "legacy_metric_frame",
+          "follow_through_error": null,
+          "predicted_follow_through_basis": "legacy_metric_frame",
+          "arm_agrees": true,
+          "label_outcome": "made",
+          "predicted_outcome": "unknown"
+        }
+      ],
+      "unmatched_label_shots": [],
+      "unmatched_predicted_shots": []
+    }
+  ],
+  "totals": {
+    "clips": 8,
+    "labelled_shots": 17,
+    "predicted_shots": 11,
+    "shots": {
+      "true_positives": 11,
+      "false_positives": 0,
+      "false_negatives": 6,
+      "precision": 1.0,
+      "recall": 0.6470588235294118,
+      "f1": 0.7857142857142858
+    },
+    "release_frame_error": {
+      "count": 11,
+      "median_abs": 1,
+      "mean_abs": 1.1818181818181819,
+      "p90_abs": 3,
+      "max_abs": 3,
+      "mean_signed": 0.45454545454545453
+    },
+    "start_frame_error": {
+      "count": 11,
+      "median_abs": 22,
+      "mean_abs": 32.09090909090909,
+      "p90_abs": 41,
+      "max_abs": 123,
+      "mean_signed": -29.0
+    },
+    "end_frame_error": {
+      "count": 11,
+      "median_abs": 3,
+      "mean_abs": 4.7272727272727275,
+      "p90_abs": 7,
+      "max_abs": 23,
+      "mean_signed": 0.9090909090909091
+    },
+    "set_frame_error": {
+      "count": 11,
+      "median_abs": 32,
+      "mean_abs": 40.90909090909091,
+      "p90_abs": 51,
+      "max_abs": 157,
+      "mean_signed": -40.90909090909091,
+      "matched_with_label": 11
+    },
+    "follow_through_frame_error": {
+      "count": 0,
+      "median_abs": null,
+      "mean_abs": null,
+      "p90_abs": null,
+      "max_abs": null,
+      "mean_signed": null,
+      "matched_with_label": 0
+    },
+    "arm_agreement": 0.5454545454545454,
+    "outcome": {
+      "confusion_label_by_prediction": {
+        "made": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 4
+        },
+        "missed": {
+          "made": 0,
+          "missed": 0,
+          "unknown": 7
+        }
+      },
+      "evaluated_shots": 11,
+      "abstained_unknown": 11,
+      "accuracy_all": 0.0,
+      "accuracy_when_decided": null
+    }
+  },
+  "limitations": [
+    "Saved-results mode: predictions come from shooting_metrics.json of finished jobs; nothing is re-run, so results reflect the code version that produced each job, not necessarily the current commit.",
+    "Shots are matched by release frame only; start/end errors are measured on matched shots.",
+    "Set/follow-through error is scored only on matched shots where both label and prediction have the frame. Predictions without a top-level set_frame/follow_through_frame fall back to set.frame / follow_through.frame (the legacy start_frame / end_frame); matches record the basis used.",
+    "Follow-through is not validated: no label has follow_through_frame yet.",
+    "Predicted outcome is read from a shot's 'outcome' field when present; the pipeline does not save one today, so predicted outcomes are 'unknown' (shot outcome is EXPERIMENTAL, D3).",
+    "Outcome accuracy uses only matched shots whose label has rim_visible true and outcome made or missed.",
+    "Labels are one person's judgement and are not cross-checked.",
+    "Source video hash not verified (upload not found) for: player2; frame count and fps were checked instead."
+  ]
+}

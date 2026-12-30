@@ -1,0 +1,31 @@
+/* Bullseye: exact arcade cabinet selector from CourtScene.jsx */
+.arcade-shell .px-court-scene {
+  width: min(100%, 500px) !important;
+  max-width: 500px !important;
+  box-sizing: border-box !important;
+  margin-inline: auto !important;
+  padding: 12px !important;
+}
+
+/* Video fills the available space inside the cabinet. */
+.arcade-shell .px-court-scene .pixel-basketball-stage,
+.arcade-shell .px-court-scene .bullseye-video-hero,
+.arcade-shell .px-court-scene .bullseye-hero-video {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  display: block;
+}
+
+/* Keep cabinet labels aligned with the video. */
+.arcade-shell .px-court-scene__label,
+.arcade-shell .px-court-scene__footer {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 540px) {
+  .arcade-shell .px-court-scene {
+    width: 100% !important;
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test05",
+  "source_sha256": "7554c86d6c62d79438ee8c50588f5135ae80898e9ba824e5e35a9f914446150d",
+  "fps": 30.0,
+  "total_frames": 196,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-27T19:06:18+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 123,
+      "set_frame": 132,
+      "release_frame": 134,
+      "end_frame": 165,
+      "outcome": "missed",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Target = the adult in the foreground; the children in the background are not labelled (a child's throw is in the air 116-131 and may be picked up as a shot). Before 115 the target only passes and catches. Ball held at chest after a catch, pulled up from 123 (+-2). Set 132. Ball in hands 133, just above them 134 (+-1). Ball hits the front of the rim ~165 and bounces out and down 167-189: miss, moderate confidence (small, soft rim). Arm guessed. FT: Claude draft, verified by the owner 2026-11-28: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 136
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); verified by the owner on 2026-11-28 (label_shots --resume), no corrections, including follow_through_frame.",
+    "Clip is web footage (source tag in eval/manifest.json); camera angle and shooting hand tags are guesses."
+  ]
+}

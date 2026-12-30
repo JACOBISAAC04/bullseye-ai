@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "video6",
+  "source_sha256": "472f38201d8861cbbd9689e61768a68419b99871340438a5781333ba5cbf3886",
+  "fps": 25.0,
+  "total_frames": 201,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T13:28:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "set_frame": 71,
+      "rim_visible": true,
+      "notes": "Draft. Ball held at chest 40-64. On hands 73, clear 74. Reaches left of rim ~96, bounces up 100-108, falls right of the pole 114-122; player chases rebound off right. Camera pans after ~150. Arm not clearly visible. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 65,
+      "release_frame": 74,
+      "end_frame": 96,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 76
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no Bullseye pipeline output consulted); verified unchanged by the owner with label_shots --resume on 2026-11-22; start and set frames are the least certain (about +-2 frames). This clip is split=dev: it was used while tuning the pipeline.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

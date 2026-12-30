@@ -1,0 +1,46 @@
+# Bullseye: provider-agnostic deployment (any Linux VM with Docker).
+#   cp .env.example .env   # then edit
+#   docker compose up -d --build
+# The backend is reachable only through Caddy (no published port), which is
+# why it may trust the X-Forwarded-For header Caddy sets.
+name: bullseye
+
+services:
+  backend:
+    build: ./backend
+    image: bullseye-backend:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BULLSEYE_SECURE_COOKIES: "1"
+      BULLSEYE_VOICE_ENABLED: "0"          # D7: no voice on Linux
+      FORWARDED_ALLOW_IPS: "*"             # only Caddy can reach this port
+      BULLSEYE_JOB_WORKER_AUTOSTART: "1"   # resume queued analyses after a restart
+    volumes:
+      - bullseye-data:/app/backend/data    # uploads, results, SQLite (accounts, rate limits)
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    image: bullseye-web:local
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-262144000}
+    ports:                                 # override locally if 80/443 are taken
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  bullseye-data:
+  caddy-data:
+  caddy-config:

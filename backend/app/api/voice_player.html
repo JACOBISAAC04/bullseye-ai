@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bullseye — shot replay and voice coach</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, "Segoe UI", sans-serif; }
+    body { background: #0d1523; color: #e9f0fb; margin: 0; }
+    main { max-width: 960px; margin: 0 auto; padding: 20px; }
+    h1 { margin-bottom: 4px; font-size: clamp(1.4rem,3vw,2rem); }
+    p { color: #afbed3; line-height: 1.5; }
+    .panel { background: #182438; border: 1px solid #34445e; padding: 18px; margin-top: 18px; border-radius: 14px; }
+    video { width: 100%; max-height: 55vh; background: black; border-radius: 8px; }
+    audio { width: 100%; margin: 14px 0 4px; }
+    button { border: none; border-radius: 9px; padding: 10px 15px; background: #3378f5; color: #fff; cursor: pointer; margin: 4px 8px 4px 0; font-size: 0.95rem; }
+    button:disabled { opacity: .45; cursor: wait; }
+    .secondary { background: #293c58; }
+    .shot { border: 1px solid #34445e; margin-top: 14px; padding: 12px; border-radius: 10px; }
+    .shot h3 { margin: 0 0 4px; }
+    .shot p { margin: 5px 0 10px; font-size: 0.94rem; }
+    .chip { display: inline-block; color: #a0c6ff; font-size: .8rem; padding: 2px 7px; border: 1px solid #4270aa; border-radius: 20px; }
+    #status { min-height: 2em; }
+    #script { white-space: pre-wrap; margin: 10px 0 0; line-height: 1.6; }
+    a { color: #92c7ff; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Bullseye <span style="color:#8eb6ff">Shot Replay + Voice Coach</span></h1>
+  <p>Replay an analyzed shot, then listen to its English coaching explanation. The video stays at normal speed; the audio plays separately.</p>
+
+  <div class="panel">
+    <video id="video" controls preload="metadata" playsinline></video>
+    <p>Shot replay uses the source video's measured FPS. Coaching audio does not change video speed.</p>
+  </div>
+
+  <div class="panel">
+    <h2 style="margin-top:0">AI Coach Feedback</h2>
+    <p>Review measured shot evidence and practice questions without generating voice.</p>
+    <p id="feedback-status" role="status">Loading coaching feedback...</p>
+    <div id="feedback-shots"></div>
+  </div>
+
+  <div class="panel">
+    <h2 style="margin-top:0">English voice coaching</h2>
+    <button id="generate" type="button">Generate detailed coach review</button>
+    <button id="refresh" class="secondary" type="button">Refresh existing voice</button>
+    <p id="status" role="status" aria-live="polite">Checking for previously generated coaching audio…</p>
+    <div id="shots"></div>
+    <audio id="audio" controls preload="none"></audio>
+    <p id="script"></p>
+  </div>
+  <p>Coach review explains where to look, what to practice, and the evidence limits. Made/missed results and confirmed mistakes require independent validation.</p>
+</main>
+<script>
+  "use strict";
+  const job = "__JOB_ID__";
+  const prefix = `/video/results/${job}`;
+  const video = document.getElementById("video");
+  const audio = document.getElementById("audio");
+  const shots = document.getElementById("shots");
+  const status = document.getElementById("status");
+  const script = document.getElementById("script");
+  const generate = document.getElementById("generate");
+  const refresh = document.getElementById("refresh");
+  video.src = `${prefix}/stream`;
+  let replayStopAt = null;
+  video.addEventListener("timeupdate", () => {
+    if (replayStopAt !== null && video.currentTime >= replayStopAt) {
+      video.pause();
+      replayStopAt = null;
+    }
+  });
+
+  function setStatus(message) { status.textContent = message; }
+  async function errorText(response) {
+    try {
+      const body = await response.json();
+      const detail = body.detail ?? body;
+
+      if (typeof detail === "string") {
+        return detail;
+      }
+
+      if (detail && typeof detail === "object") {
+        const message = detail.message || detail.error || detail.msg;
+        const retry = detail.retry_after;
+
+        if (message) {
+          return retry ? `${message} Retry after: ${retry}` : String(message);
+        }
+
+        return JSON.stringify(detail);
+      }
+
+      return `HTTP ${response.status}`;
+    } catch (_) {
+      return `HTTP ${response.status}`;
+    }
+  }
+
+  async function loadVoice() {
+    const response = await fetch(`${prefix}/coach-voice/manifest`, {cache:"no-store"});
+    if (response.status === 404) {
+      setStatus("Voice has not been generated. Select Generate detailed coach review.");
+      generate.disabled = false;
+      return;
+    }
+    if (!response.ok) throw new Error(await errorText(response));
+    const manifest = await response.json();
+    shots.replaceChildren();
+    for (const shot of manifest.shots) {
+      const container = document.createElement("section");
+      container.className = "shot";
+      const heading = document.createElement("h3");
+      heading.textContent = `Shot ${shot.shot_number}`;
+      const meta = document.createElement("p");
+      const start = Number(shot.replay.start_seconds);
+      const end = Number(shot.replay.end_seconds);
+      meta.textContent = `Replay ${start.toFixed(2)}–${end.toFixed(2)}s · ${shot.focus_count} practice focuses · Voice: ${shot.tts_status}`;
+      const playShot = document.createElement("button");
+      playShot.textContent = "Replay shot";
+      playShot.className = "secondary";
+      playShot.addEventListener("click", () => {
+        video.pause();
+        video.currentTime = start;
+        video.play().catch(() => setStatus("Click video play to resume."));
+        // Keep only one active replay stop position.
+        replayStopAt = end;
+      });
+      const listen = document.createElement("button");
+      listen.textContent = "Listen to coach";
+      listen.addEventListener("click", () => {
+        audio.pause();
+        audio.src = `${shot.audio_url}?v=coach3`;
+        audio.load();
+        audio.play().catch(() => setStatus("Click audio play to listen."));
+        script.textContent = shot.narration_text;
+      });
+      container.append(heading, meta, playShot, listen);
+      shots.append(container);
+    }
+    generate.disabled = true;
+    setStatus("Coaching audio is ready. Select a shot to replay or listen.");
+  }
+
+  generate.addEventListener("click", async () => {
+    generate.disabled = true;
+    setStatus("Generating English narration for existing analyzed shots…");
+    try {
+      const result = await fetch(`${prefix}/coach-voice?use_gemini=false`, {method:"POST"});
+      if (!result.ok) throw new Error(await errorText(result));
+      await loadVoice();
+    } catch(error) {
+      setStatus(`Voice generation failed: ${error.message}`);
+      generate.disabled = false;
+    }
+  });
+  refresh.addEventListener("click", () => {
+    loadVoice().catch(error => setStatus(error.message));
+  });
+  function buildCoachMessage(shot) {
+    const cards = Array.isArray(shot.feedback_cards)
+      ? shot.feedback_cards : [];
+
+    const findCard = (id) =>
+      cards.find(card => card.principle_id === id);
+
+    const lowerBody = findCard("lower_body_loading")
+      || findCard("hip_knee_coordination")
+      || cards.find(card =>
+        String(card.title || "").toLowerCase().includes("hip and knee")
+      );
+
+    const posture = findCard("posture_setup") || cards[0];
+
+    const focus = lowerBody || posture;
+
+    if (!focus) {
+      return {
+        coach: "Let's watch this shot together. We don't have enough reliable measurements to give you a specific movement observation yet.",
+        practice: "Pay attention to how your setup flows into the release.",
+        drill: "Take five comfortable practice shots and notice how repeatable the motion feels."
+      };
+    }
+
+    const observation = String(focus.observation_text || "");
+    const hip = observation.match(/hip angle changed from ([\d.]+)°.*?to ([\d.]+)°/i);
+    const knee = observation.match(/knee angle changed from ([\d.]+)°.*?to ([\d.]+)°/i);
+
+    if (hip && knee) {
+      const hipChange = Math.abs(Number(hip[2]) - Number(hip[1]));
+      const kneeChange = Math.abs(Number(knee[2]) - Number(knee[1]));
+
+      if (kneeChange > hipChange + 5) {
+        return {
+          coach: "Let's check your lower-body movement on this shot. The camera estimates show more change at your knee than at your hip during preparation. That gives us something useful to watch in the replay.",
+          practice: "Watch how your knees and hips move together as you prepare to shoot. Look for a motion you can repeat comfortably.",
+          drill: "Take five slow practice shots. Focus on making the transition from your setup to your release feel smooth."
+        };
+      }
+
+      return {
+        coach: "Alright, let's break this one down. Your hip and knee positions change as you prepare to release the ball. Let's use the replay to understand how that movement looks.",
+        practice: "Watch your lower body as you rise into the shot. Pay attention to whether the movement feels controlled and repeatable.",
+        drill: "Try five form shots at a comfortable distance. Focus on a smooth movement from your legs into your release."
+      };
+    }
+
+    return {
+      coach: "Let's look at this shot. Bullseye measured a change in your body position during the shooting motion. That gives us a useful starting point for reviewing your technique.",
+      practice: "Replay the movement and notice how your setup transitions into the release.",
+      drill: "Take five slow practice shots and focus on repeating a comfortable, consistent motion."
+    };
+  }
+
+  async function loadCoachFeedback() {
+    const feedbackStatus = document.getElementById("feedback-status");
+    const feedbackShots = document.getElementById("feedback-shots");
+
+    try {
+      const response = await fetch(`${prefix}/coach-feedback`, {cache:"no-store"});
+      if (!response.ok) throw new Error(await errorText(response));
+
+      const report = await response.json();
+      feedbackShots.replaceChildren();
+
+      for (const shot of report.shots || []) {
+        const section = document.createElement("section");
+        section.className = "shot";
+
+        const heading = document.createElement("h3");
+        heading.textContent = `Shot ${shot.shot_number} — Coach's Review`;
+        section.append(heading);
+
+        const message = buildCoachMessage(shot);
+
+        function addCoachParagraph(label, content) {
+          const title = document.createElement("h4");
+          title.textContent = label;
+          title.style.marginBottom = "4px";
+
+          const paragraph = document.createElement("p");
+          paragraph.textContent = content;
+
+          section.append(title, paragraph);
+        }
+
+        addCoachParagraph("Coach says", message.coach);
+        addCoachParagraph("What to work on", message.practice);
+        addCoachParagraph("Your next drill", message.drill);
+
+        const replay = document.createElement("button");
+        replay.type = "button";
+        replay.textContent = "Replay this shot";
+        replay.className = "secondary";
+
+        replay.addEventListener("click", () => {
+          const start = Number(shot.replay?.start_seconds);
+          const end = Number(shot.replay?.end_seconds);
+
+          if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+            feedbackStatus.textContent = "Replay timestamps are unavailable.";
+            return;
+          }
+
+          video.pause();
+          video.currentTime = start;
+          replayStopAt = end;
+
+          video.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+
+          video.play().catch(() => {
+            feedbackStatus.textContent = "Click video play to start replay.";
+          });
+        });
+
+        section.append(replay);
+
+        const details = document.createElement("details");
+        details.style.marginTop = "12px";
+
+        const detailsTitle = document.createElement("summary");
+        detailsTitle.textContent = "View technical evidence";
+        detailsTitle.style.cursor = "pointer";
+        details.append(detailsTitle);
+
+        for (const card of shot.feedback_cards || []) {
+          const cardSection = document.createElement("div");
+          cardSection.className = "shot";
+
+          const title = document.createElement("h4");
+          title.textContent =
+            card.display_title || card.title || "Observation";
+
+          const observation = document.createElement("p");
+          observation.textContent = card.observation_text || "";
+
+          const question = document.createElement("p");
+          question.textContent =
+            card.player_review_question || card.review_question || "";
+
+          cardSection.append(title, observation, question);
+
+          if (Array.isArray(card.limitations) && card.limitations.length) {
+            const limits = document.createElement("p");
+            limits.textContent =
+              "Evidence limits: " + card.limitations.join(" ");
+            cardSection.append(limits);
+          }
+
+          details.append(cardSection);
+        }
+
+        section.append(details);
+
+        const disclaimer = document.createElement("p");
+        disclaimer.textContent =
+          "Coach's practice suggestion, not a confirmed technique correction.";
+        disclaimer.style.fontSize = "0.8rem";
+        section.append(disclaimer);
+
+        feedbackShots.append(section);
+      }
+
+      feedbackStatus.textContent =
+        `${report.shot_count} shots ready for coaching review.`;
+
+    } catch (error) {
+      feedbackStatus.textContent =
+        `Could not load coaching feedback: ${error.message}`;
+    }
+  }
+
+  loadCoachFeedback();
+  loadVoice().catch(error => setStatus(`Could not load voice: ${error.message}`));
+</script>
+</body>
+</html>

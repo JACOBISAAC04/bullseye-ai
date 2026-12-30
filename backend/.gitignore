@@ -1,0 +1,31 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Local model weights downloaded by experimentation
+yolov8*.pt
+yolo11*.pt
+yolo26*.pt
+
+# Binary result archives (Colab ZIPs should be imported, not checked in)
+*.zip
+
+# Generated analysis and training artifacts (paths relative to backend/.gitignore)
+/data/analyzed/
+/data/ball_dataset/
+/data/ball_frames/
+/runs/
+
+# Local diagnostics and Phase 1 backup (not production code)
+/app/analysis/shot_tracker_phase1_backup.py
+/create_contact_sheet.py
+/diagnose_video8_flight.py
+/video8_flight_diagnostic.csv
+
+# Exclude new uploaded videos but preserve intentionally selected test fixtures
+/data/videos/*
+
+# Jupyter local caches
+.ipynb_checkpoints/
+/data/hoop_dataset/

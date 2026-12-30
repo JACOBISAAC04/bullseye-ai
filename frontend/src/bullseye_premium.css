@@ -1,0 +1,449 @@
+/*
+ * BULLSEYE // PREMIUM COURTSIDE SYSTEM
+ * Phase 45Y visual foundation.
+ * Scoped to existing UI; no data or application logic.
+ */
+
+.arcade-shell {
+  --be-bg: #060a12;
+  --be-surface: #101827;
+  --be-surface-2: #151f30;
+  --be-line: #2c3b51;
+  --be-text: #f3f6fc;
+  --be-muted: #9aacc2;
+  --be-yellow: #f7df65;
+  --be-cyan: #54e7df;
+  --be-pink: #f075b1;
+  background:
+    radial-gradient(ellipse at 50% -15%, #18263b 0%, transparent 55%),
+    #060a12 !important;
+  color: var(--be-text) !important;
+  font-family: "Segoe UI", Arial, sans-serif !important;
+  padding: 22px 20px 64px !important;
+}
+
+.arcade-shell .arcade-wrap {
+  max-width: 1120px !important;
+}
+
+.arcade-shell .arcade-topline {
+  border-bottom: 1px solid #34455a !important;
+  padding: 10px 0 19px !important;
+  margin-bottom: 28px !important;
+  color: var(--be-text) !important;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px !important;
+  letter-spacing: .14em !important;
+}
+
+.arcade-shell .arcade-status {
+  color: var(--be-cyan) !important;
+}
+
+.arcade-shell .arcade-stage {
+  padding: 22px 0 30px !important;
+  background: transparent !important;
+  text-align: center;
+}
+
+.arcade-shell .arcade-eyebrow {
+  background: transparent !important;
+  color: var(--be-cyan) !important;
+  border: 1px solid #326a75;
+  border-radius: 3px;
+  padding: 8px 13px;
+  font-family: Consolas, monospace;
+  letter-spacing: .18em !important;
+}
+
+.arcade-shell .arcade-title {
+  color: var(--be-yellow) !important;
+  font-family: Consolas, "Courier New", monospace !important;
+  font-size: clamp(48px, 9vw, 100px) !important;
+  letter-spacing: -.075em !important;
+  text-shadow: 3px 3px 0 #8e3d6d !important;
+  animation: none !important;
+}
+
+.arcade-shell .arcade-subtitle {
+  color: #c6d1e1 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: .12em !important;
+}
+
+.arcade-shell .arcade-section-title {
+  color: var(--be-text) !important;
+  font-family: Consolas, monospace;
+  font-size: 18px !important;
+  letter-spacing: .12em !important;
+}
+
+.arcade-shell .arcade-mode,
+.arcade-shell .arcade-mode.coach {
+  min-height: 166px !important;
+  padding: 24px !important;
+  background: linear-gradient(145deg, #172236, #0d1422) !important;
+  color: var(--be-text) !important;
+  border: 1px solid #3d566c !important;
+  border-top: 3px solid var(--be-cyan) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  transition: transform .18s ease, border-color .18s ease !important;
+}
+
+.arcade-shell .arcade-mode.coach {
+  border-top-color: var(--be-pink) !important;
+}
+
+.arcade-shell .arcade-mode:hover,
+.arcade-shell .arcade-mode:focus-visible {
+  transform: translateY(-3px) !important;
+  border-color: var(--be-yellow) !important;
+  box-shadow: 0 12px 28px #0007 !important;
+}
+
+.arcade-shell .arcade-mode-icon {
+  color: var(--be-cyan) !important;
+  font-size: 26px !important;
+}
+
+.arcade-shell .arcade-mode.coach .arcade-mode-icon {
+  color: var(--be-pink) !important;
+}
+
+.arcade-shell .arcade-mode strong {
+  color: var(--be-text) !important;
+  font-family: Consolas, monospace;
+  font-size: 26px !important;
+  letter-spacing: .04em !important;
+}
+
+.arcade-shell .arcade-mode small {
+  color: var(--be-muted) !important;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+.arcade-shell .arcade-form {
+  background: var(--be-surface) !important;
+  border: 1px solid var(--be-line) !important;
+  border-top: 3px solid var(--be-cyan) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 16px 50px #0006 !important;
+  padding: 30px !important;
+}
+
+.arcade-shell .arcade-label,
+.arcade-shell .arcade-coach-picker label {
+  color: #b9cce0 !important;
+  font-family: Consolas, monospace;
+  font-size: 12px !important;
+  letter-spacing: .08em;
+}
+
+.arcade-shell .arcade-input,
+.arcade-shell .arcade-coach-picker input,
+.arcade-shell .arcade-coach-picker select,
+.arcade-shell .bullseye-app input[type="file"] {
+  background: #0a111e !important;
+  color: var(--be-text) !important;
+  border: 1px solid #41536a !important;
+  border-radius: 5px !important;
+  padding: 14px !important;
+  font-family: "Segoe UI", Arial, sans-serif !important;
+  font-size: 14px;
+}
+
+.arcade-shell .arcade-action,
+.arcade-shell .bullseye-app button[type="submit"],
+.arcade-shell .arcade-coach-picker button[type="submit"] {
+  background: var(--be-yellow) !important;
+  color: #10151e !important;
+  border: 1px solid var(--be-yellow) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  font-family: Consolas, monospace !important;
+  font-size: 13px;
+  font-weight: 800 !important;
+  letter-spacing: .05em;
+  padding: 14px 20px;
+}
+
+.arcade-shell button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.arcade-shell .arcade-link,
+.arcade-shell .bullseye-app a {
+  color: var(--be-cyan) !important;
+}
+
+.arcade-shell .bullseye-app {
+  max-width: 1120px !important;
+  font-family: "Segoe UI", Arial, sans-serif !important;
+}
+
+.arcade-shell .bullseye-app .hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(115deg, #152238 0%, #101827 70%) !important;
+  border: 1px solid #34475d !important;
+  border-left: 4px solid var(--be-cyan) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 30px 34px !important;
+  margin-bottom: 22px !important;
+}
+
+.arcade-shell .bullseye-app .hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -100px;
+  width: 260px;
+  height: 260px;
+  border: 1px solid #42607655;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 30px #42607616,
+    0 0 0 65px #42607612;
+  pointer-events: none;
+}
+
+.arcade-shell .bullseye-app .hero .eyebrow {
+  color: var(--be-cyan) !important;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.arcade-shell .bullseye-app .hero h1 {
+  color: var(--be-text) !important;
+  font-family: Consolas, monospace !important;
+  font-size: clamp(26px, 4vw, 42px) !important;
+  letter-spacing: -.05em !important;
+  text-shadow: none !important;
+  margin: 14px 0 !important;
+}
+
+.arcade-shell .bullseye-app .hero p {
+  color: #b3c3d5 !important;
+  max-width: 650px;
+  font-size: 14px;
+}
+
+.arcade-shell .bullseye-app .panel {
+  background: var(--be-surface) !important;
+  border: 1px solid var(--be-line) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 28px !important;
+  margin-top: 18px !important;
+  margin-bottom: 22px !important;
+}
+
+.arcade-shell .bullseye-app .upload-panel {
+  border-top: 3px solid var(--be-yellow) !important;
+}
+
+.arcade-shell .bullseye-app .panel h2,
+.arcade-shell .arcade-coach-picker h2 {
+  color: var(--be-text) !important;
+  font-family: Consolas, monospace !important;
+  font-size: 20px !important;
+  letter-spacing: .02em !important;
+}
+
+.arcade-shell .arcade-coach-picker {
+  background: var(--be-surface-2) !important;
+  border: 1px solid #344b60 !important;
+  border-radius: 6px !important;
+  padding: 24px !important;
+  margin: 20px 0 !important;
+}
+
+.arcade-shell .arcade-coach-picker p,
+.arcade-shell .bullseye-app p {
+  color: var(--be-muted);
+}
+
+.arcade-shell .arcade-coach-picker form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.arcade-shell .arcade-coach-picker form label {
+  flex: 1 1 240px;
+}
+
+.arcade-shell .arcade-coach-picker form button {
+  margin-bottom: 14px;
+}
+
+.arcade-shell .bullseye-app .stats-grid > div,
+.arcade-shell .bullseye-app .shot-grid > div {
+  background: var(--be-surface-2) !important;
+  border: 1px solid #34465c !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  padding: 20px !important;
+}
+
+.arcade-shell .bullseye-app .stats-grid small,
+.arcade-shell .bullseye-app .shot-grid small {
+  color: var(--be-muted) !important;
+  font-size: 12px;
+}
+
+.arcade-shell .bullseye-app .stats-grid strong,
+.arcade-shell .bullseye-app .shot-grid strong {
+  color: var(--be-text) !important;
+  font-family: Consolas, monospace !important;
+  font-size: 25px;
+}
+
+.arcade-shell .bullseye-app .shot-card {
+  border-top: 1px solid var(--be-line) !important;
+}
+
+.arcade-shell .bullseye-app .shot-outcome {
+  color: var(--be-yellow) !important;
+  font-family: Consolas, monospace;
+}
+
+.arcade-shell .bullseye-app .result-video {
+  border: 1px solid #41536a !important;
+  border-radius: 6px !important;
+}
+
+.arcade-shell .bullseye-app .job-id {
+  color: var(--be-cyan) !important;
+}
+
+.arcade-shell .bullseye-app details {
+  background: #0c1422;
+  border: 1px solid #2b3a4d;
+  border-radius: 6px !important;
+  padding: 16px;
+}
+
+.arcade-shell .bullseye-app summary {
+  color: var(--be-cyan);
+}
+
+.arcade-shell .bullseye-app .disclaimer {
+  border-left: 2px solid var(--be-yellow);
+  padding-left: 14px;
+}
+
+.arcade-shell section:has(> h3):has(input[placeholder="Analysis job ID"]) {
+  background: var(--be-surface) !important;
+  border: 1px solid var(--be-line) !important;
+  border-radius: 8px !important;
+  padding: 24px !important;
+  max-width: 1120px !important;
+  margin-top: 16px !important;
+}
+
+.arcade-shell input[placeholder="Analysis job ID"] {
+  background: #0a111e !important;
+  color: var(--be-text) !important;
+  border: 1px solid #41536a !important;
+  border-radius: 5px !important;
+  padding: 14px !important;
+}
+
+.arcade-shell section:has(> h3):has(input[placeholder="Analysis job ID"]) button {
+  background: var(--be-yellow) !important;
+  color: #10151e !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  font-family: Consolas, monospace;
+  font-weight: 800;
+}
+
+.arcade-shell .arcade-alert,
+.arcade-shell .bullseye-app .error {
+  background: #301b2a !important;
+  color: #ffd8e7 !important;
+  border-left: 3px solid var(--be-pink) !important;
+  border-radius: 4px;
+}
+
+.arcade-shell :focus-visible {
+  outline: 2px solid var(--be-cyan) !important;
+  outline-offset: 3px !important;
+}
+
+.pixel-basketball-stage.bullseye-video-hero {
+  width: min(100%, 580px) !important;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .arcade-shell { padding: 14px 12px 40px !important; }
+  .arcade-shell .bullseye-app .hero,
+  .arcade-shell .bullseye-app .panel {
+    padding: 20px !important;
+  }
+  .arcade-shell .arcade-form { padding: 20px !important; }
+  .arcade-shell .arcade-modes {
+    grid-template-columns: 1fr !important;
+  }
+  .arcade-shell .bullseye-app .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-shell *,
+  .arcade-shell *::before,
+  .arcade-shell *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Phase 45Y: compact Coach dashboard — no decorative court image */
+.arcade-shell .bullseye-app .hero svg,
+.arcade-shell .bullseye-app .hero canvas,
+.arcade-shell .bullseye-app .hero img {
+  display: none !important;
+}
+
+
+/* All mechanics evidence: name, state (+ value) and the row's reason. */
+.arcade-shell .bullseye-app .mechanics-list .mechanics-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #22324a;
+}
+
+.arcade-shell .bullseye-app .mechanics-row .mechanics-name,
+.arcade-shell .bullseye-app .mechanics-row .mechanics-state {
+  overflow-wrap: anywhere;
+}
+
+.arcade-shell .bullseye-app .mechanics-row.is-observed .mechanics-state {
+  color: var(--be-cyan);
+}
+
+.arcade-shell .bullseye-app .mechanics-row .mechanics-reason {
+  grid-column: 1 / -1;
+  color: #aab7cf;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .arcade-shell .bullseye-app .mechanics-list .mechanics-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

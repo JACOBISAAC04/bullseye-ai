@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap');
+:root {
+ --bg-deep:#05030f;--bg-navy:#0b0a2a;--panel:#120f33;
+ --floor-purple:#3b1d6e;--floor-dark:#1d0f45;
+ --hot-pink:#ff2e93;--magenta:#d6179a;--arcade-yellow:#ffd62e;
+ --cyan:#2de2ff;--ball-orange:#f58a1f;--hoop-navy:#1c2a7a;
+ --net-white:#f2efe6;--lime:#7dff6a;--lavender:#b9a6ff;
+ --pixel-heading:"Press Start 2P","Courier New",monospace;
+ --pixel-ui:"Silkscreen",Consolas,monospace;
+ --pixel-body:"VT323",Consolas,monospace;
+}
+/* Plain CSS stand-in for the site artwork, which is not part of this repository. */
+:root {
+  --court-placeholder: radial-gradient(circle at 50% 50%, #f2a23a 0 18px, #7a3f1d 19px 21px, transparent 22px);
+}

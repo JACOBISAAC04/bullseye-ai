@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test04",
+  "source_sha256": "05d849d1049d6228c30e25fba2a64839545308392fffdabd974b5de566ade9df",
+  "fps": 29.97002997002997,
+  "total_frames": 186,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "claude-draft",
+  "labelled_at_utc": "2026-11-27T18:30:22+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 30,
+      "set_frame": 43,
+      "release_frame": 49,
+      "end_frame": 79,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball at waist 26-29, lift from 30 (+-2). Set = ball above forehead, deepest ~43. Ball on fingertips 48, just off 49 (+-1). Ball reaches rim 79, rolls around the rim 79-91, drops through the net 92-97, out the bottom 98. Burned-in 'Shooting (Side View)' caption. Arm guessed (camera on his right side; the near arm is under the ball). FT: claude-draft (unverified): first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 51
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); NOT verified by the owner. All fields, including follow_through_frame, are claude-draft.",
+    "Clip is web footage (source tag in eval/manifest.json); camera angle and shooting hand tags are guesses."
+  ]
+}

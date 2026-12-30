@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test10",
+  "source_sha256": "39e5597faa9e0b677cc9243f09a51e30eaf7bb26b06b0ce7dfcc57d4c47b2f0e",
+  "fps": 30.00091337675386,
+  "total_frames": 427,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "claude-draft",
+  "labelled_at_utc": "2026-11-28T10:52:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 21,
+      "set_frame": 29,
+      "release_frame": 33,
+      "end_frame": 59,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball at chest 14-20, pulled up from 21 (+-2). Set 29. Ball just above the hands 33 (+-1). Ball hits the front of the rim 59, rattles 60-64 and drops through under the rim 65-67: make, moderate confidence. Camera moves slightly (handheld?). Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 34
+    },
+    {
+      "shot_number": 2,
+      "start_frame": 180,
+      "set_frame": 188,
+      "release_frame": 192,
+      "end_frame": 220,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Ball at the waist 178-179, pulled up from 180 (+-2). Set 188. Ball just above the hands 192 (+-1). Ball reaches the front of the rim 220 and goes through the net 221-229: make, high confidence. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 193
+    },
+    {
+      "shot_number": 3,
+      "start_frame": 398,
+      "set_frame": 405,
+      "release_frame": 410,
+      "end_frame": 427,
+      "outcome": "unknown",
+      "arm": "right",
+      "rim_visible": false,
+      "notes": "Ball at the waist 392-397, pulled up from 398 (+-2). Set 405. Ball just above the hands 410 (+-1). The clip ends (frame 427) while the ball is still in flight, so end_frame is the last frame and the outcome is unknown; rim_visible is false because the ball never reaches the rim in the clip. Arm guessed. FT: Claude draft: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 411
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); NOT verified by the owner. All fields, including follow_through_frame, are claude-draft.",
+    "Clip is the owner's own phone footage (source=own in eval/manifest.json); camera angle and shooting hand tags are guesses from frames."
+  ]
+}

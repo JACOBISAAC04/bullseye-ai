@@ -1,0 +1,208 @@
+/* Bullseye original neon arcade dashboard theme.
+   Scoped to authenticated ArcadeShell to avoid affecting auth screens. */
+
+.arcade-shell .bullseye-app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0;
+  color: #f7f5ff;
+  font-family: "Courier New", monospace;
+}
+
+.arcade-shell .bullseye-app .hero {
+  background: #110d26 !important;
+  border: 3px solid #39f5e5 !important;
+  border-radius: 0 !important;
+  box-shadow: 7px 7px 0 #194b60 !important;
+  padding: clamp(24px, 4vw, 40px) !important;
+  margin-bottom: 30px;
+}
+
+.arcade-shell .bullseye-app .hero .eyebrow {
+  color: #39f5e5 !important;
+  letter-spacing: .2em;
+  font-weight: 900;
+}
+
+.arcade-shell .bullseye-app .hero h1 {
+  color: #ffe43b !important;
+  font-family: "Courier New", monospace;
+  font-weight: 1000;
+  font-size: clamp(28px, 5vw, 54px);
+  line-height: 1.1;
+  text-shadow: 3px 3px 0 #bd4987;
+  letter-spacing: -.05em;
+}
+
+.arcade-shell .bullseye-app .hero p {
+  color: #d7d2f0 !important;
+  line-height: 1.7;
+}
+
+.arcade-shell .bullseye-app .panel {
+  background: #110d26 !important;
+  color: #f7f5ff !important;
+  border: 2px solid #a274ff !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 #32215e !important;
+  padding: clamp(18px, 3vw, 30px) !important;
+  margin-bottom: 28px;
+}
+
+.arcade-shell .bullseye-app .panel h2,
+.arcade-shell .arcade-coach-picker h2 {
+  color: #ffe43b !important;
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+
+.arcade-shell .bullseye-app .upload-panel {
+  border-color: #ff4da8 !important;
+  box-shadow: 6px 6px 0 #5d254c !important;
+}
+
+.arcade-shell .bullseye-app input[type="file"],
+.arcade-shell .arcade-coach-picker input,
+.arcade-shell .arcade-coach-picker select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 14px;
+  background: #080713 !important;
+  color: #f7f5ff !important;
+  border: 2px solid #7661ab !important;
+  border-radius: 0 !important;
+  font-family: "Courier New", monospace;
+}
+
+.arcade-shell .bullseye-app input[type="file"]::file-selector-button {
+  background: #39f5e5;
+  color: #080713;
+  border: 0;
+  padding: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  margin-right: 15px;
+}
+
+.arcade-shell .bullseye-app button[type="submit"],
+.arcade-shell .arcade-coach-picker button[type="submit"] {
+  background: #ffe43b !important;
+  color: #0b0918 !important;
+  border: 2px solid #ffe43b !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #bd4987 !important;
+  padding: 13px 19px;
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.arcade-shell .bullseye-app button:disabled,
+.arcade-shell .arcade-coach-picker button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.arcade-shell .arcade-coach-picker {
+  padding: 18px;
+  margin: 20px 0;
+  background: #17112f;
+  border: 2px dashed #39f5e5;
+  color: #d7d2f0;
+}
+
+.arcade-shell .arcade-coach-picker p {
+  line-height: 1.6;
+}
+
+.arcade-shell .arcade-coach-picker label {
+  display: block;
+  margin: 14px 0;
+  color: #39f5e5;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+
+.arcade-shell .arcade-coach-picker label input,
+.arcade-shell .arcade-coach-picker label select {
+  margin-top: 9px;
+}
+
+.arcade-shell .arcade-coach-picker form {
+  margin-top: 18px;
+}
+
+.arcade-shell .bullseye-app .stats-grid > div {
+  background: #17112f !important;
+  border: 2px solid #39f5e5 !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #194b60 !important;
+  color: #f7f5ff !important;
+}
+
+.arcade-shell .bullseye-app .stats-grid small {
+  color: #c9c4e7 !important;
+}
+
+.arcade-shell .bullseye-app .stats-grid strong {
+  color: #ffe43b !important;
+  font-family: "Courier New", monospace;
+}
+
+.arcade-shell .bullseye-app .result-video {
+  display: block;
+  max-width: 100%;
+  border: 3px solid #ff4da8;
+  border-radius: 0 !important;
+  background: #000;
+}
+
+.arcade-shell .bullseye-app .job-id {
+  color: #39f5e5 !important;
+  overflow-wrap: anywhere;
+  font-family: "Courier New", monospace;
+}
+
+.arcade-shell .bullseye-app .error,
+.arcade-shell .arcade-coach-picker [role="alert"] {
+  color: #ffd5e7 !important;
+  background: #30152e !important;
+  border-left: 4px solid #ff4da8;
+  padding: 12px;
+}
+
+.arcade-shell .bullseye-app details,
+.arcade-shell .bullseye-app article {
+  border-radius: 0 !important;
+}
+
+.arcade-shell .bullseye-app a {
+  color: #39f5e5;
+}
+
+.arcade-shell .bullseye-app :focus-visible,
+.arcade-shell .arcade-coach-picker :focus-visible {
+  outline: 3px solid #ffe43b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .arcade-shell .bullseye-app .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arcade-shell .bullseye-app .panel {
+    padding: 18px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-shell .bullseye-app *,
+  .arcade-shell .arcade-coach-picker * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

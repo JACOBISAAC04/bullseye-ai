@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "video8",
+  "source_sha256": "2758830cf40c5e62e0e70c2a32b3c2573392941f9e5d008755649f8d3c38d60f",
+  "fps": 29.97002997002997,
+  "total_frames": 228,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T09:01:20+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 86,
+      "set_frame": 103,
+      "release_frame": 105,
+      "end_frame": 138,
+      "outcome": "made",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Draft from frames only. Dribbles to ~60, holds at waist 61-85; start = lift (+-2). Set = last frame of pause 96-103. Ball on fingers 104, off 105. Ball leaves top of frame mid-flight; reaches rim 138, in rim 139, in net 140-145, out the bottom 146. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "follow_through_frame": 107
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted while labelling, though the pipeline's earlier frame numbers had been seen in the same session); verified unchanged by the owner with label_shots --resume on 2026-11-22.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

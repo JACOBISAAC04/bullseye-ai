@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "test03",
+  "source_sha256": "fb645e7041820b4e546ffde4ed39c702c7303d65480e883031f92789868b671b",
+  "fps": 29.97002997002997,
+  "total_frames": 139,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-27T19:05:27+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "start_frame": 55,
+      "set_frame": 63,
+      "release_frame": 68,
+      "end_frame": 95,
+      "outcome": "missed",
+      "arm": "right",
+      "rim_visible": true,
+      "notes": "Backlit silhouette. Ball at waist 50-54, lift from 55. Set = ball above forehead 63 (+-1). Ball in hands 67, just above them 68 (+-1). Ball reaches rim ~95 (rim small, dark and at the top-left edge), bounces off to the right 98-107 and falls: rim-out miss, moderate confidence. Arm guessed. FT: Claude draft, verified by the owner 2026-11-28: first frame after release with the shooting arm fully extended and wrist flexed.",
+      "follow_through_frame": 70
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no pipeline output consulted); verified by the owner on 2026-11-28 (label_shots --resume), no corrections, including follow_through_frame.",
+    "Clip is web footage (source tag in eval/manifest.json); camera angle and shooting hand tags are guesses."
+  ]
+}

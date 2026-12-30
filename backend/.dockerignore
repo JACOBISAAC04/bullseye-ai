@@ -1,0 +1,19 @@
+# Allowlist: only the code, the tools and the runtime model weights go into the image.
+# data/, .venv, clips, eval runs and scratch outputs stay out.
+*
+!requirements.txt
+!app/
+!tools/
+
+# Local backup copies (untracked, ignored by Git) and caches.
+**/__pycache__
+**/*backup*
+**/*.before_*
+**/*.bak
+**/*.bak/
+
+# Generated or unused model files. The OpenVINO export is rebuilt in the image.
+app/models/ball_detector/ball_openvino_model
+app/models/ball_detector/ball.onnx
+app/models/hoop_detector/yolov8*.pt
+app/models/hoop_detector/yolo26n.pt

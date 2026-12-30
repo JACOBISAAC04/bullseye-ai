@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "video2",
+  "source_sha256": "6947b1bdef07b30af947de9866060c67f212e65abb349d3aee0999af8289cea6",
+  "fps": 23.976023976023978,
+  "total_frames": 661,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T13:28:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "set_frame": 292,
+      "rim_visible": true,
+      "notes": "Draft. Dark clip, judged on brightened frames. Ball held high ~284-292; first gap at 298 (+-1). Reaches rim 352, net moves 356-358, ball below net from 359. Arm not clearly visible. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 258,
+      "release_frame": 298,
+      "end_frame": 352,
+      "outcome": "made",
+      "arm": "right",
+      "follow_through_frame": 300
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no Bullseye pipeline output consulted); verified unchanged by the owner with label_shots --resume on 2026-11-22; start and set frames are the least certain (about +-2 frames). This clip is split=dev: it was used while tuning the pipeline.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.1",
+  "clip_id": "player2",
+  "source_sha256": "f29416db6ebc2c6f558835a8220bdaa9647f1de198e57295cdd454e3f3e920ed",
+  "fps": 29.965675057208237,
+  "total_frames": 873,
+  "frame_numbering": "1_based_inclusive",
+  "labeller": "jacob",
+  "labelled_at_utc": "2026-11-22T13:28:00+00:00",
+  "shots": [
+    {
+      "shot_number": 1,
+      "set_frame": 80,
+      "rim_visible": true,
+      "notes": "Draft. Camera behind shooter; ball leaves the top of the frame mid-flight. Sits on rim 112-116, in net 117-119, out below 121. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 78,
+      "release_frame": 83,
+      "end_frame": 112,
+      "outcome": "made",
+      "arm": "right",
+      "follow_through_frame": 86
+    },
+    {
+      "shot_number": 2,
+      "set_frame": 186,
+      "rim_visible": true,
+      "notes": "Draft. At rim 217, bounces up and right 219-224. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed. Ball still on fingertips 190-191, clear 192: release label may be ~2 early.",
+      "start_frame": 184,
+      "release_frame": 189,
+      "end_frame": 217,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 194
+    },
+    {
+      "shot_number": 3,
+      "set_frame": 318,
+      "rim_visible": true,
+      "notes": "Draft. Rattles on rim 352-361, pops up 363-371, falls outside left 373-381. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 316,
+      "release_frame": 321,
+      "end_frame": 352,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 325
+    },
+    {
+      "shot_number": 4,
+      "set_frame": 546,
+      "rim_visible": true,
+      "notes": "Draft. In rim 579, below net 580-583. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 544,
+      "release_frame": 549,
+      "end_frame": 577,
+      "outcome": "made",
+      "arm": "right",
+      "follow_through_frame": 551
+    },
+    {
+      "shot_number": 5,
+      "set_frame": 668,
+      "rim_visible": true,
+      "notes": "Draft. At rim ~699, bounces up and right 701-704. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 666,
+      "release_frame": 671,
+      "end_frame": 699,
+      "outcome": "missed",
+      "arm": "right",
+      "follow_through_frame": 674
+    },
+    {
+      "shot_number": 6,
+      "set_frame": 824,
+      "rim_visible": true,
+      "notes": "Draft. At rim 858-859, through the net 860-862. FT: claude-draft (unverified), from frames: first frame shooting arm fully extended with wrist flexed.",
+      "start_frame": 822,
+      "release_frame": 827,
+      "end_frame": 858,
+      "outcome": "made",
+      "arm": "right",
+      "follow_through_frame": 831
+    }
+  ],
+  "limitations": [
+    "Labels are one person's judgement from 2D video; frame marks can be off by a frame or two.",
+    "The set point is subjective; set_frame is null where it could not be judged.",
+    "Outcome is labelled only when the rim is visible; otherwise it is 'unknown'.",
+    "Drafted by Claude from contact sheets and zoomed frame crops only (no Bullseye pipeline output consulted); verified unchanged by the owner with label_shots --resume on 2026-11-22; start and set frames are the least certain (about +-2 frames). This clip is split=dev: it was used while tuning the pipeline.",
+    "Stored rotated 90 degrees (phone video); frames were judged after rotating clockwise. An attempt already in flight at frame 1 (released before the clip starts, reaching the rim ~9-13) is NOT labelled; a pipeline detection there will count as a false positive. Start frames are +-3: the ball is hidden in front of the shooter until it reaches the shoulders.",
+    "follow_through_frame values are claude-draft (unverified): drafted by Claude from frames, not yet verified by the owner."
+  ]
+}

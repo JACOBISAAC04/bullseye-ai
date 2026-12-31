@@ -40,7 +40,13 @@ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w "%{http_code} " -X POST https:/
 Then, in a browser: register, upload a short clip, open the result, and check that accounts and results survive a VM restart.
 
 ## Operations
-- Update: `git pull && git lfs pull && docker compose up -d --build`.
+- Scripts in `deploy/`: `status.sh` (read-only), `backup.sh` (stops the backend for about a minute and archives the data volume) and `redeploy.sh <commit>` (fast-forward only, then rebuild). Copy `deploy/deploy.env.example` outside the repository, fill it in, and load it first:
+  ```bash
+  set -a; . ~/deploy.env; set +a
+  WAIT_SECONDS=600 bash deploy/redeploy.sh <commit>
+  ```
+  `backup.sh` and `redeploy.sh` refuse while an analysis, 9:16 export or comparison is queued or running; `WAIT_SECONDS` waits for it first. A job uploaded in the last second before the backend stops can still be cut off.
+- Update by hand: `git pull && git lfs pull && docker compose up -d --build`.
 - Logs: `docker compose logs --tail 200 backend` (or `web`).
 - Stop: `docker compose down`. The data volume (accounts, uploads, results) is kept.
 - The data volume holds emails and password hashes. Back it up regularly, and keep the copies private and out of Git.

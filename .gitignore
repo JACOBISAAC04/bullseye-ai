@@ -58,7 +58,8 @@ backend/.env
 /backend/backups/
 /backend/local_backups/
 /backend/.bullseye_backups/
-# Data-volume archives (accounts, results): never commit.
+# Your server settings and data-volume archives (accounts, results): never commit.
+/deploy/deploy.env
 bullseye-data-*.tgz
 
 # Benchmark, experiment and diagnostic outputs (may contain private video frames).

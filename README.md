@@ -44,7 +44,7 @@ All numbers come from the M1 evaluation harness (`python -m tools.evaluate --run
 | Shot detection, two side-view clips with declared hand | 7/7 shots, 0 false positives; release-frame error median 1, max 2 | video1 (owner-verified) + test08 (unverified draft labels) | `backend/eval/results/2026-12-16_095544_44fb0c0_884ccdda.json` |
 | Shot outcome (made/missed) | **not measured as accurate**: the detector returns `unknown` | — | [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) (D3) |
 | Analysis time | 115–344 s for a 21 s clip on a laptop CPU (8-CPU Docker: 155 s); test08 took 131 s on the VM with another job running | video3, test08; single runs, treat as ranges | development log, no saved report |
-| Automated tests | backend 2032 passed, 1 skipped; frontend 101 passed (2026-12-31, on this export, without the ball model) | — | `pytest tests -q`, `npm test` |
+| Automated tests | backend 2033 passed, 1 skipped; frontend 101 passed (2026-12-31, on this export, without the ball model) | — | `pytest tests -q`, `npm test` |
 
 ### Limitations
 - **Camera view matters.** Works best on a steady side view with the rim in frame. Behind-the-shooter clips (player2: 0 of 6 shots), backlit, very small or low-resolution rims are mostly missed; recall on the test set is 0.36.
@@ -851,7 +851,7 @@ cd ..\frontend
 npm test                                       # node --test tests/*.test.mjs
 ```
 
-Latest run (2026-12-31, on this export, without the ball model; Windows, Python 3.11.9): backend **2032 passed, 1 skipped**; frontend **101 passed**.
+Latest run (2026-12-31, on this export, without the ball model; Windows, Python 3.11.9): backend **2033 passed, 1 skipped**; frontend **101 passed**.
 
 Coverage gaps: tests are synthetic; no real-video regression test, no accuracy benchmark, no CI. `BallAnalyzer` is tested with a mocked YOLO; runtime fallback rules have unit tests, and the real OpenVINO/PyTorch agreement was checked once by hand on `video8.mp4` (227/228 frames agree on detection, ≤2.3 px). Root `test_*.py` files are manual scripts, not tests (two still crash, B8).
 

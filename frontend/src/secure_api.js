@@ -109,7 +109,8 @@ async function request(path, options = {}, protectedRequest = false, override) {
   }
 
   if (!response.ok) {
-    if (path === "/video/analyze" && [409, 429, 503].includes(response.status)) {
+    const isExport = path.endsWith("/vertical-video");
+    if ((path === "/video/analyze" || isExport) && [409, 429, 503].includes(response.status)) {
       let body = null;
       try {
         body = await response.clone().json();
@@ -120,6 +121,10 @@ async function request(path, options = {}, protectedRequest = false, override) {
       if (message) {
         throw new Error(message);
       }
+    }
+
+    if (isExport && response.status === 404) {
+      throw new Error("The 9:16 video is not available for this analysis.");
     }
 
     if (response.status === 401) {
@@ -319,6 +324,35 @@ export async function fetchAnalysisStatus(jobId) {
   }
 
   return status;
+}
+
+// 9:16 export. It waits in the same single-worker queue as analyses:
+// request it, poll the status, then download the file.
+const EXPORT_STATES = ["not_requested", "queued", "running", "completed", "failed"];
+
+async function exportCall(jobId, suffix, ...args) {
+  if (typeof jobId !== "string" || !UUID_PATTERN.test(jobId)) {
+    throw new Error("Invalid analysis job ID.");
+  }
+
+  const status = await request(
+    `/video/results/${encodeURIComponent(jobId)}/vertical-video${suffix}`,
+    ...args
+  );
+
+  if (!status || !EXPORT_STATES.includes(status.state)) {
+    throw new Error("Invalid export status from the Bullseye server.");
+  }
+
+  return status;
+}
+
+export function requestVerticalExport(jobId, token) {
+  return exportCall(jobId, "", { method: "POST" }, true, token);
+}
+
+export function fetchVerticalExportStatus(jobId) {
+  return exportCall(jobId, "/status", { method: "GET", cache: "no-store" });
 }
 
 export async function fetchAnalysisProgress(requestId) {

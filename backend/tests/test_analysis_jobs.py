@@ -233,3 +233,65 @@ def test_existing_database_gains_the_column_and_keeps_its_jobs(tmp_path, clock):
     assert store.status(old)["state"] == "completed"
     assert store.status(old)["shooting_hand"] is None
     aj.AnalysisJobStore(path, clock=clock)  # second start: column already there
+
+
+def test_exports_share_the_order_but_not_the_user_limits(store, clock):
+    first, export = submit(store, "a"), new_id()
+    clock.now += 1
+    assert store.submit_export(export)["queue_position"] == 2
+    clock.now += 1
+    last = submit(store, "b")
+    assert store.status(last)["queue_position"] == 3
+    order = [store.claim_next() for _ in range(3)]
+    assert [(j["kind"], j["job_id"]) for j in order] == [
+        ("analysis", first), ("export", export), ("analysis", last)]
+    # the export of an analysis has the same id: each kind is finished on its own
+    store.complete(export, kind="export")
+    assert store.status(export) is None
+    assert store.status(export, kind="export")["state"] == "completed"
+
+
+def test_worker_never_runs_two_jobs_at_once(tmp_path):
+    lock, seen, overlaps, done = threading.Lock(), [], [], threading.Event()
+
+    def runner(job):
+        if not lock.acquire(blocking=False):
+            overlaps.append(job)
+            return
+        threading.Event().wait(0.03)
+        seen.append(job["kind"])
+        lock.release()
+        if len(seen) == 6:
+            done.set()
+
+    service = aj.AnalysisJobService(aj.AnalysisJobStore(tmp_path / "jobs.sqlite3"), runner, idle_seconds=0.05)
+    submits = [lambda n=n: service.submit(new_id(), f"u{n}", "x.mp4") for n in range(3)]
+    submits += [lambda: service.submit_export(new_id())] * 3
+    threads = [threading.Thread(target=call) for call in submits]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert done.wait(10)
+    assert not overlaps and sorted(seen) == ["analysis"] * 3 + ["export"] * 3
+
+
+def test_interrupted_export_fails_and_can_be_queued_again(tmp_path, clock):
+    path, job = tmp_path / "jobs.sqlite3", new_id()
+    store = aj.AnalysisJobStore(path, clock=clock)
+    store.submit_export(job)
+    store.claim_next()
+    service = aj.AnalysisJobService(aj.AnalysisJobStore(path, clock=clock), lambda job: None, start_worker=False)
+    status = service.store.status(job, kind="export")
+    assert status["state"] == "failed" and "9:16" in status["error"]["message"]
+    assert service.worker.run_one() is None
+    assert service.submit_export(job)["state"] == "queued"
+
+
+def test_failed_export_gets_the_export_message(store):
+    def runner(job):
+        raise RuntimeError("secret /path")
+    job = new_id()
+    store.submit_export(job)
+    aj.AnalysisWorker(store, runner).run_one()
+    assert store.status(job, kind="export")["error"]["code"] == "export_failed"

@@ -1,43 +1,125 @@
+"""Annotated output video.
+
+Main part: the source video with a thin skeleton (shooter only), the ball's
+flight paths and one large phase caption, above a chart of the joints'
+angular velocities. It has exactly one output frame per source frame, so
+frame numbers in the saved JSON still match. After it come 0.5x replays of
+every release. Measured numbers are on the results page, not on the video.
+"""
+
+import json
 import math
 import os
 import subprocess
 import tempfile
-
-import cv2
-import json
 from collections import deque
 from pathlib import Path
 
+import cv2
 
-WHITE = (255, 255, 255)
-SKELETON_COLOR = (255, 0, 220)      # bright magenta -- won't be confused
-                                     # with any shot trajectory color
-JOINT_COLOR = (255, 255, 255)
-SUMMARY_BOX_BORDER = (0, 255, 255)  # cyan border for persistent shot cards
+from app.analysis.joint_angles import MIN_LANDMARK_VISIBILITY
+from app.analysis.kinematic_sequence import analyze_sequence, set_frames_of
+from app.analysis.video_layout import (
+    JOINT_COLORS,
+    ChartPanel,
+    VideoLayout,
+    caption_at,
+    message_panel,
+    phase_windows,
+    release_stats,
+)
 
-# (a, b) keypoint pairs to draw as skeleton lines. Covers both arms/legs
-# regardless of which side is shooting, so the full body is always visible.
-SKELETON_CONNECTIONS = [
-    ("left_shoulder", "right_shoulder"),
-    ("left_hip", "right_hip"),
-    ("left_shoulder", "left_hip"),
-    ("right_shoulder", "right_hip"),
-    ("left_shoulder", "left_elbow"),
-    ("left_elbow", "left_wrist"),
-    ("right_shoulder", "right_elbow"),
-    ("right_elbow", "right_wrist"),
-    ("left_hip", "left_knee"),
-    ("left_knee", "left_ankle"),
-    ("right_hip", "right_knee"),
-    ("right_knee", "right_ankle"),
-]
+OFF_SIDE_COLOR = (214, 208, 202)   # limbs of the non-shooting side
+OUTLINE_COLOR = (24, 20, 18)
+
+# (joint a, joint b, colour of the chart joint) per body side.
+SIDE_LIMBS = (
+    ("shoulder", "hip", "hip"),
+    ("hip", "knee", "knee"),
+    ("knee", "ankle", "knee"),
+    ("shoulder", "elbow", "shoulder"),
+    ("elbow", "wrist", "elbow"),
+    ("wrist", "index", "wrist"),
+)
+CROSS_LIMBS = (("left_shoulder", "right_shoulder"), ("left_hip", "right_hip"))
+POSE_POINTS = tuple(
+    f"{side}_{joint}" for side in ("left", "right")
+    for joint in ("shoulder", "elbow", "wrist", "index", "hip", "knee", "ankle")
+)
+
+
+def _visible_xy(pose, name):
+    point = pose.get(name)
+    if not isinstance(point, dict) or (point.get("visibility") or 0) < MIN_LANDMARK_VISIBILITY:
+        return None
+    return float(point["x"]), float(point["y"])
+
+
+def _torso(pose):
+    """(centre x, centre y, length) of a pose's visible torso, or None."""
+    if not isinstance(pose, dict) or not pose.get("pose_detected"):
+        return None
+    shoulders = [p for p in (_visible_xy(pose, f"{s}_shoulder") for s in ("left", "right")) if p]
+    hips = [p for p in (_visible_xy(pose, f"{s}_hip") for s in ("left", "right")) if p]
+    if not shoulders or not hips:
+        return None
+    top = [sum(p[i] for p in shoulders) / len(shoulders) for i in (0, 1)]
+    low = [sum(p[i] for p in hips) / len(hips) for i in (0, 1)]
+    length = math.hypot(top[0] - low[0], top[1] - low[1])
+    return ((top[0] + low[0]) / 2, (top[1] + low[1]) / 2, length) if length > 1 else None
+
+
+def shooter_frames(pose_frames, shots, fps):
+    """1-based frames whose pose is the shooter.
+
+    The pose model follows one person but can switch to a bystander. Starting
+    from the pose at each release (the shooter), a frame is accepted while the
+    torso moves and changes size plausibly; other poses are not drawn.
+    """
+    torsos = [_torso(pose) for pose in pose_frames or []]
+    count = len(torsos)
+    anchors = []
+    for shot in shots:
+        release = shot.get("release_frame")
+        if type(release) is int:
+            near = [f for f in range(max(1, release - 5), min(count, release + 5) + 1) if torsos[f - 1]]
+            if near:
+                anchors.append(min(near, key=lambda f: abs(f - release)))
+    if not anchors:
+        first = next((i + 1 for i, torso in enumerate(torsos) if torso), None)
+        if first is None:
+            return set()
+        anchors = [first]
+    anchors = sorted(set(anchors))
+
+    accepted = set(anchors)
+    for index, anchor in enumerate(anchors):
+        left = (anchors[index - 1] + anchor) // 2 + 1 if index else 1
+        right = (anchor + anchors[index + 1]) // 2 if index + 1 < len(anchors) else count
+        for frames in (range(anchor - 1, left - 1, -1), range(anchor + 1, right + 1)):
+            last_frame, (x, y, length) = anchor, torsos[anchor - 1]
+            for frame in frames:
+                torso = torsos[frame - 1]
+                if torso is None:
+                    continue
+                seconds = abs(frame - last_frame) / fps
+                reach = length * min(3.0, 0.35 + 10.0 * seconds)
+                if (math.hypot(torso[0] - x, torso[1] - y) <= reach
+                        and 0.55 <= torso[2] / length <= 1.8):
+                    accepted.add(frame)
+                    last_frame, (x, y, length) = frame, torso
+    return accepted
 
 
 class ShootingAnalysisRenderer:
 
-    # How long release and follow-through stats stay on screen after the
-    # instant they're captured, instead of vanishing after a single frame.
-    HOLD_SECONDS = 1.5
+    # Slow-motion replays after the main part: 0.5x, i.e. each frame twice.
+    REPLAY_REPEAT = 2
+    REPLAY_BEFORE_SECONDS = 0.8
+    REPLAY_AFTER_SECONDS = 0.7
+    # Each replay fades in over its own first frames; the main part and the
+    # number of frames do not change.
+    CROSSFADE_SECONDS = 0.25
 
     # Strength of earlier shots' flight paths once a later shot is in flight.
     # 1.0 = no fading: past shots stay at full strength, each in its own
@@ -48,10 +130,6 @@ class ShootingAnalysisRenderer:
     # available, so the video is compressed once instead of mp4v + H.264.
     RENDER_CRF = 20
     RENDER_PRESET = "veryfast"
-
-    # Bottom strip kept free of overlays: browser video controls (about
-    # 48 CSS px) cover ~13-18 % of a video shown 270-360 px tall.
-    CONTROLS_SAFE_FRACTION = 0.18
 
     @staticmethod
     def _flight_start(shot):
@@ -96,7 +174,11 @@ class ShootingAnalysisRenderer:
         rim_frames=None,
         pose_frames=None,
         progress_callback=None,
+        sequence_report=None,
+        layout="standard",
     ):
+        """Write the annotated video. ``layout``: "standard" or "vertical"
+        (9:16). ``self.layout_info`` then describes the written file."""
         cap = cv2.VideoCapture(video_path)
 
         if not cap.isOpened():
@@ -135,7 +217,8 @@ class ShootingAnalysisRenderer:
 
         os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
 
-        writer = self._open_writer(output_path, fps, width, height)
+        canvas = VideoLayout(layout, width, height)
+        writer = self._open_writer(output_path, fps, *canvas.size)
 
         shots = shot_result["shots"]
 
@@ -256,20 +339,28 @@ class ShootingAnalysisRenderer:
 
         metric_shots = metrics_result.get("shots", [])
 
-        hold_frames = int(round(self.HOLD_SECONDS * fps))
-
-        pixels_per_meter = metrics_result.get("pixels_per_meter")
-
-        # Built once, up front -- not per frame -- since metrics for every
-        # shot are already fully computed before rendering starts.
-        shot_summaries = [
-            self._build_shot_summary(
-                shot,
-                metric_shots[i] if i < len(metric_shots) else {},
-                pixels_per_meter
-            )
-            for i, shot in enumerate(shots)
+        if sequence_report is None:
+            sequence_report = analyze_sequence(shot_result["shots"], pose_frames or [], float(fps),
+                                               set_frames_of(metric_shots))
+        panel_w, panel_h = canvas.panel[2:]
+        charts = [
+            ChartPanel(report, fps, panel_w, panel_h, canvas.ui, len(shots),
+                       show_verdict=canvas.name != "vertical")
+            if type(report.get("release_frame")) is int else None
+            for report in sequence_report["shots"]
         ]
+        no_shot_lines = ["No shots detected"]
+        if observed_balls:
+            no_shot_lines.append("Green: ball candidates (unverified)")
+            if estimated_balls:
+                no_shot_lines.append("Amber dashed: estimated")
+        stats = [
+            release_stats(metric_shots[i] if i < len(metric_shots) else {}, report)
+            for i, report in enumerate(sequence_report["shots"])
+        ]
+        empty_panel = message_panel(panel_w, panel_h, canvas.ui, no_shot_lines)
+        captions = phase_windows(shots, metric_shots, fps)
+        shooter = shooter_frames(pose_frames, shots, fps)
 
         # everything scales with video height so 432p and 937p look alike
         scale = min(max(height / 720.0, 0.6), 1.6)
@@ -279,11 +370,9 @@ class ShootingAnalysisRenderer:
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         frame_index = 1
 
-        while True:
-            success, frame = cap.read()
-            if not success:
-                break
-
+        def annotate(frame, frame_index, only_shot=None):
+            """Draw every overlay on one source frame; ``only_shot`` (its
+            index) limits the flight paths to that shot, for the replays."""
             # Rotate the image BEFORE drawing so labels stay readable.
             if render_rotation == 90:
                 frame = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
@@ -292,24 +381,22 @@ class ShootingAnalysisRenderer:
             elif render_rotation == 270:
                 frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
 
-            # ---- active phase (for the info panel)
-            shot_idx, phase = self._active_phase(shots, frame_index, hold_frames)
+            chart_index = (
+                only_shot if only_shot is not None
+                else self._chart_shot_index(shots, frame_index)
+            )
+            if pose_frames and frame_index in shooter:
+                self._draw_skeleton(
+                    frame,
+                    self._display_pose(
+                        pose_frames[frame_index - 1], source_width,
+                        source_height, render_rotation,
+                    ),
+                    scale,
+                    None if chart_index is None else shots[chart_index].get("arm"),
+                )
 
-            # ---- skeleton overlay (no angle numbers on the body; the panel
-            # and the release cards show the measured angles)
-            if pose_frames and frame_index - 1 < len(pose_frames):
-                pose_frame = pose_frames[frame_index - 1]
-                if pose_frame.get("pose_detected"):
-                    self._draw_skeleton(
-                        frame,
-                        self._display_pose(
-                            pose_frame, source_width,
-                            source_height, render_rotation,
-                        ),
-                        scale,
-                    )
-
-            # ---- optional rim debug box
+            # ---- rim marker: a thin ellipse
             if rim_frames and frame_index - 1 < len(rim_frames):
                 rim = rim_frames[frame_index - 1]
                 if rim is not None:
@@ -322,12 +409,11 @@ class ShootingAnalysisRenderer:
                         if render_rotation in (90, 270)
                         else (rim["w"], rim["h"])
                     )
-                    cv2.rectangle(
+                    cv2.ellipse(
                         frame,
-                        (int(rx - rw / 2), int(ry - rh / 2)),
-                        (int(rx + rw / 2), int(ry + rh / 2)),
-                        (0, 255, 255),
-                        max(1, line_w - 1),
+                        (int(round(rx)), int(round(ry))),
+                        (max(1, int(round(rw / 2))), max(1, int(round(rh / 2)))),
+                        0, 0, 360, (0, 255, 255), max(1, line_w // 2), cv2.LINE_AA,
                     )
 
 
@@ -403,13 +489,18 @@ class ShootingAnalysisRenderer:
             # Earlier shots are drawn at FADED_PATH_ALPHA (1.0 = full
             # strength); the latest shot in flight is drawn on top and alone
             # carries the ball marker dot.
-            current = self._current_shot_index(shots, frame_index)
+            current = (
+                only_shot if only_shot is not None
+                else self._current_shot_index(shots, frame_index)
+            )
             # Earlier shots are drawn on a copy that is blended in first;
             # the current shot is drawn afterwards, so the blend never dims
             # it (before 2026-12-19 it was dimmed to 1 - FADED_PATH_ALPHA).
             # Same line width for every shot; only the strength differs.
             drawn = []
             for i, shot in enumerate(shots):
+                if only_shot is not None and i != only_shot:
+                    continue
                 points = self._flight_points(shot, frame_index)
                 if points:
                     drawn.append((i == current, shot, points))
@@ -443,60 +534,115 @@ class ShootingAnalysisRenderer:
                         -1,
                     )
 
-            lines = ["BULLSEYE"]
+            chart = charts[chart_index] if chart_index is not None else None
+            return canvas.compose(
+                frame,
+                empty_panel if chart is None else chart.at(frame_index),
+                caption=caption_at(captions, frame_index),
+                tag=(
+                    None if only_shot is None
+                    else "0.5x REPLAY" if canvas.name == "vertical"
+                    else f"0.5x REPLAY   SHOT {shots[only_shot]['shot_number']}"
+                ),
+                title=(
+                    None if chart_index is None
+                    else f"SHOT {shots[chart_index]['shot_number']} OF {len(shots)}"
+                ),
+                verdict=None if chart is None else sequence_report["shots"][chart_index]["verdict"],
+                stats=() if chart is None else stats[chart_index],
+            )
 
-            if not shots and observed_balls:
-                lines.append("Ball candidates (unverified)")
-                if estimated_balls:
-                    lines.append("Amber dashed = estimated")
+        replays = self._replay_windows(shots, total_frames, fps)
+        output_total = total_frames + self.REPLAY_REPEAT * sum(
+            last - first + 1 for _, first, last in replays
+        )
+        written = 0
+        last_image = None
+        fade_frames = max(1, round(self.CROSSFADE_SECONDS * fps))
 
+        def emit(image, repeat=1, fade_from=None, fade_at=0):
+            """Write ``image``; ``fade_from`` blends out over ``fade_frames``."""
+            nonlocal written, last_image
+            for step in range(repeat):
+                shown = image
+                weight = (fade_at + step + 1) / (fade_frames + 1)
+                if fade_from is not None and weight < 1:
+                    shown = cv2.addWeighted(image, weight, fade_from, 1 - weight, 0)
+                writer.write(shown)
+                last_image = shown
+                written += 1
+            if progress_callback is not None and total_frames > 0 and written <= output_total:
+                progress_callback(written, output_total)
 
-            if shot_idx is not None:
-                shot = shots[shot_idx]
-                arm = shot.get("arm", "?")
-                label = f"Shot {shot['shot_number']} ({arm}) | {phase}"
-                metric_lines = []
-
-                if shot_idx < len(metric_shots):
-                    m = metric_shots[shot_idx]
-                    data = m.get("shooting_metrics", m)
-                    metric_lines = self._metric_lines(data, phase)
-                    # The angles are measured at one frame and held on the
-                    # panel, so say which frame (1-based source frame).
-                    measured = self._measurement_frame(data, phase)
-                    if metric_lines and measured is not None:
-                        label += f" @ f{measured}"
-
-                lines.append(label)
-                lines += metric_lines
-
-            panel_rect = self._draw_panel(frame, lines, scale, height)
-
-            completed_summaries = [
-                shot_summaries[i]
-                for i, shot in enumerate(shots)
-                if shot.get("end_frame") is not None
-                and frame_index >= shot["end_frame"]
-            ]
-
-            if completed_summaries:
-                self._draw_summary_boxes(
-                    frame, completed_summaries, scale, width, avoid=panel_rect,
-                )
-
-            writer.write(frame)
-            if (
-                progress_callback is not None
-                and total_frames > 0
-                and frame_index <= total_frames
-            ):
-                progress_callback(frame_index, total_frames)
+        while True:
+            success, frame = cap.read()
+            if not success:
+                break
+            emit(annotate(frame, frame_index))
             frame_index += 1
-
         cap.release()
+        main_frames = frame_index - 1
+
+        # Slow-motion replays: read the source again instead of keeping
+        # frames in memory (the server has 4 GB).
+        for index, first, last in replays:
+            replay = cv2.VideoCapture(video_path)
+            replay.set(cv2.CAP_PROP_ORIENTATION_AUTO, 0)
+            # Skip frame by frame: seeking is not exact for every codec.
+            position = 0
+            fade_from = last_image
+            while position < first - 1 and replay.grab():
+                position += 1
+            while position < last:
+                success, frame = replay.read()
+                if not success:
+                    break
+                position += 1
+                emit(annotate(frame, position, only_shot=index), self.REPLAY_REPEAT,
+                     fade_from, (position - first) * self.REPLAY_REPEAT)
+            replay.release()
+
         writer.release()
+        self.layout_info = {
+            "layout": canvas.name,
+            "size": list(canvas.size),
+            "video_rect": list(canvas.video),
+            "main_frames": main_frames,
+            "replay_frames": written - main_frames,
+        }
 
         return output_path
+
+    @classmethod
+    def _replay_windows(cls, shots, total_frames, fps):
+        """[(shot index, first, last)] source frames around each release."""
+        windows = []
+        for index, shot in enumerate(shots):
+            release = shot.get("release_frame")
+            if type(release) is not int or not 1 <= release <= total_frames:
+                continue
+            windows.append((
+                index,
+                max(1, release - round(cls.REPLAY_BEFORE_SECONDS * fps)),
+                min(total_frames, release + round(cls.REPLAY_AFTER_SECONDS * fps)),
+            ))
+        return windows
+
+    @staticmethod
+    def _chart_shot_index(shots, frame_index):
+        """The shot the chart shows: it changes halfway between the end of one
+        shot and the start of the next one's release window."""
+        chosen = None
+        previous_end = None
+        for index, shot in enumerate(shots):
+            release = shot.get("release_frame")
+            if type(release) is not int:
+                continue
+            if chosen is None or frame_index > (previous_end + release) // 2:
+                chosen = index
+            end = shot.get("end_frame")
+            previous_end = end if type(end) is int else release
+        return chosen
 
     # ------------------------------------------------------------------
     @classmethod
@@ -649,12 +795,7 @@ class ShootingAnalysisRenderer:
             return pose_frame
 
         displayed = dict(pose_frame)
-        joint_names = {
-            name
-            for pair in SKELETON_CONNECTIONS
-            for name in pair
-        }
-        for name in joint_names:
+        for name in POSE_POINTS:
             point = pose_frame.get(name)
             if not isinstance(point, dict):
                 continue
@@ -719,381 +860,33 @@ class ShootingAnalysisRenderer:
             )
 
             position += dash_length + gap_length
-    @staticmethod
-    def _draw_skeleton(frame, pose_frame, scale):
-
-        line_w = max(1, int(round(2 * scale)))
-        joint_r = max(2, int(round(3 * scale)))
-
-        for a_key, b_key in SKELETON_CONNECTIONS:
-            a = pose_frame.get(a_key)
-            b = pose_frame.get(b_key)
-
-            if a is None or b is None:
-                continue
-
-            cv2.line(
-                frame,
-                (int(a["x"]), int(a["y"])),
-                (int(b["x"]), int(b["y"])),
-                SKELETON_COLOR,
-                line_w,
-                cv2.LINE_AA,
-            )
-
-        joint_keys = {
-            key
-            for pair in SKELETON_CONNECTIONS
-            for key in pair
-        }
-
-        for key in joint_keys:
-            point = pose_frame.get(key)
-            if point is None:
-                continue
-
-            cv2.circle(
-                frame,
-                (int(point["x"]), int(point["y"])),
-                joint_r,
-                JOINT_COLOR,
-                -1,
-                cv2.LINE_AA,
-            )
-
 
     @staticmethod
-    def _active_phase(shots, frame_index, hold_frames=0):
-        """Returns (shot_index, phase) for the given frame. RELEASE and
-        FOLLOW-THROUGH are single-instant events (the exact release frame,
-        the exact frame the flight ends) but their stats are useful to read,
-        so each gets held on screen for `hold_frames` instead of appearing
-        for one frame and vanishing. The follow-through hold also extends
-        past the shot's own end_frame into the gap before the next shot,
-        capped so it never overlaps that next shot's own display."""
+    def _draw_skeleton(frame, pose, scale, arm=None):
+        """Thin limbs between visible landmarks only. The shooting side uses
+        the chart's joint colours, the other side is neutral."""
+        thin = max(1, int(round(2 * scale)))
+        points = {}
+        for name in POSE_POINTS:
+            xy = _visible_xy(pose, name)
+            if xy is not None:
+                points[name] = (int(round(xy[0])), int(round(xy[1])))
+        side = arm if arm in ("left", "right") else "right"
+        other = "left" if side == "right" else "right"
 
-        for idx, shot in enumerate(shots):
-            s = shot.get("start_frame")
-            r = shot.get("release_frame")
-            e = shot.get("end_frame")
-
-            if s is None:
-                continue
-
-            next_start = (
-                shots[idx + 1].get("start_frame")
-                if idx + 1 < len(shots)
-                else None
-            )
-
-            release_end = None
-            if r is not None:
-                release_end = r + hold_frames
-                if e is not None:
-                    release_end = min(release_end, e)
-
-            tail_end = None
-            if e is not None:
-                tail_end = e + hold_frames
-                if next_start is not None:
-                    tail_end = min(tail_end, next_start - 1)
-
-            if r is not None and s <= frame_index < r:
-                return idx, "SET"
-
-            if release_end is not None and r <= frame_index <= release_end:
-                return idx, "RELEASE"
-
-            if (
-                e is not None
-                and release_end is not None
-                and release_end < frame_index < e
-            ):
-                return idx, "FLIGHT"
-
-            if e is not None and tail_end is not None and e <= frame_index <= tail_end:
-                return idx, "FOLLOW-THROUGH"
-
-        return None, None
-
-    @staticmethod
-    def _measurement_frame(data, phase):
-        """1-based source frame the panel's angles for ``phase`` come from:
-        the release angle frame (end of the release window) for RELEASE, the
-        set / follow-through frame otherwise. None for FLIGHT or if unknown."""
-        key = {"SET": "set", "RELEASE": "release",
-               "FOLLOW-THROUGH": "follow_through"}.get(phase)
-        if key is None:
-            return None
-        d = data.get(key) or {}
-        frame = d.get("angle_frame") if key == "release" else None
-        if frame is None:
-            frame = d.get("frame")
-        return frame if type(frame) is int and frame >= 1 else None
-
-    @staticmethod
-    def _metric_lines(data, phase):
-        def fmt(label, value, spec):
-            return None if value is None else f"{label}: {value:{spec}}"
-
-        out = []
-
-        if phase == "SET":
-            d = data.get("set", {})
-            out += [fmt("Elbow", d.get("elbow_angle"), ".1f"),
-                    fmt("Hip", d.get("hip_angle"), ".1f"),
-                    fmt("Knee", d.get("knee_angle"), ".1f")]
-
-        elif phase == "RELEASE":
-            d = data.get("release", {})
-            out += [fmt("Elbow", d.get("elbow_angle"), ".1f"),
-                    fmt("Hip", d.get("hip_angle"), ".1f"),
-                    fmt("Knee", d.get("knee_angle"), ".1f"),
-                    fmt("Extension", d.get("arm_extension_ratio"), ".3f"),
-                    fmt("Velocity (estimated)", d.get("ball_velocity_meters_per_second"), ".2f")]
-            if out and out[-1] is not None:
-                out[-1] += " m/s"
-
-        elif phase == "FLIGHT":
-            d = data.get("trajectory", {})
-            avg = fmt("Avg velocity (estimated)", d.get("average_velocity_meters_per_second"), ".2f")
-            peak = fmt("Peak velocity (estimated)", d.get("peak_velocity_meters_per_second"), ".2f")
-            out += [
-                (avg + " m/s") if avg else None,
-                (peak + " m/s") if peak else None,
-            ]
-
-        elif phase == "FOLLOW-THROUGH":
-            d = data.get("follow_through", {})
-            out += [fmt("Elbow", d.get("elbow_angle"), ".1f"),
-                    fmt("Hip", d.get("hip_angle"), ".1f"),
-                    fmt("Knee", d.get("knee_angle"), ".1f"),
-                    fmt("Extension", d.get("arm_extension_ratio"), ".3f")]
-
-        return [line for line in out if line]
-
-    @staticmethod
-    def _build_shot_summary(shot, metrics, pixels_per_meter=None):
-        """Cache release metrics for an easy-to-read two-column shot card.
-
-        The raw metric values and underlying shot tracking are untouched.
-        Missing measurements remain absent rather than being invented.
-        """
-        release = metrics.get("release", {}) if metrics else {}
-        return {
-            "title": f"Shot {shot['shot_number']}  /  {str(shot.get('arm', '?')).title()}",
-            "elbow": release.get("elbow_angle"),
-            "hip": release.get("hip_angle"),
-            "knee": release.get("knee_angle"),
-            "speed": release.get("ball_velocity_meters_per_second"),
-            "color": shot.get("color", (0, 255, 0)),
-        }
-
-    @staticmethod
-    def _put_fitted_text(
-        frame, text, x, baseline, available_width, font_size,
-        color, min_font_size=0.32,
-    ):
-        """Draw light, anti-aliased text without overflowing its column."""
-        if not text or available_width < 5:
-            return
-        font = cv2.FONT_HERSHEY_SIMPLEX
-        desired_width = cv2.getTextSize(text, font, font_size, 1)[0][0]
-        if desired_width > available_width:
-            font_size = max(
-                min_font_size,
-                font_size * available_width / desired_width,
-            )
-        # Stop rather than paint text into a neighboring column.
-        if cv2.getTextSize(text, font, font_size, 1)[0][0] > available_width:
-            return
-        cv2.putText(
-            frame, text, (int(x), int(baseline)), font,
-            font_size, color, 1, cv2.LINE_AA,
-        )
-
-    @staticmethod
-    def _draw_summary_boxes(frame, summaries, scale, width, avoid=None):
-        """Persistent, roomy two-column release cards in the upper-right.
-
-        432p cards are ~226px wide. They display angles in two short rows,
-        with speed on a separate row only when that metric is available.
-        ``avoid`` is the info panel's rectangle; on narrow (portrait) video,
-        where the card column overlaps it horizontally, cards stop above it.
-        """
-        ui = max(1.0, scale)
-        h = frame.shape[0]
-        margin = max(10, int(round(12 * ui)))
-        gap = max(7, int(round(8 * ui)))
-        card_width = min(int(round(226 * ui)), width - 2 * margin)
-        if card_width < 120:
-            return
-
-        title_fs = 0.48 * ui
-        body_fs = 0.46 * ui
-
-        y = max(10, int(round(12 * ui)))
-        x1 = width - margin
-        x0 = x1 - card_width
-        bottom = h - margin
-        if avoid is not None and x0 < avoid[2] + gap:
-            bottom = min(bottom, avoid[1] - gap)
-
-        for summary in summaries:
-            has_speed = summary.get("speed") is not None
-            card_height = int(round((111 if has_speed else 82) * ui))
-            y1 = y + card_height
-
-            # Avoid covering the info panel / extending below the frame.
-            if y1 > bottom:
-                break
-
-            roi = frame[y:y1, x0:x1]
-            dark = roi.copy()
-            dark[:] = (16, 19, 22)
-            cv2.addWeighted(dark, 0.89, roi, 0.11, 0, roi)
-
-            # Subtle gray edge, plus a short accent keyed to the shot path.
-            cv2.rectangle(
-                frame, (x0, y), (x1 - 1, y1 - 1),
-                (91, 99, 105), 1, cv2.LINE_AA,
-            )
-            raw_color = summary.get("color", (0, 255, 0))
-            if isinstance(raw_color, (list, tuple)) and len(raw_color) >= 3:
-                accent = tuple(int(max(0, min(255, channel))) for channel in raw_color[:3])
-            else:
-                accent = (0, 190, 120)
-
-            cv2.line(
-                frame,
-                (x0 + int(round(11 * ui)), y + int(round(8 * ui))),
-                (x0 + int(round(11 * ui)), y + int(round(23 * ui))),
-                accent, max(2, int(round(2 * ui))), cv2.LINE_AA,
-            )
-
-            pad = int(round(23 * ui))
-            right_pad = int(round(12 * ui))
-            col_gap = int(round(8 * ui))
-            body_left = x0 + int(round(13 * ui))
-            body_width = card_width - int(round(26 * ui))
-            col_width = (body_width - col_gap) // 2
-            col_right = body_left + col_width + col_gap
-
-            ShootingAnalysisRenderer._put_fitted_text(
-                frame,
-                summary["title"],
-                x0 + pad,
-                y + int(round(21 * ui)),
-                card_width - pad - right_pad,
-                title_fs,
-                (238, 240, 242),
-            )
-
-            divider_y = y + int(round(29 * ui))
-            cv2.line(
-                frame, (body_left, divider_y),
-                (x1 - int(round(13 * ui)), divider_y),
-                (65, 72, 77), 1, cv2.LINE_AA,
-            )
-
-            def angle_text(label, value):
-                return f"{label} {value:.0f}" if value is not None else None
-
-            first_row = y + int(round(49 * ui))
-            second_row = y + int(round(72 * ui))
-            body_color = (225, 230, 233)
-
-            for label, value, xx, baseline in (
-                ("Elbow", summary.get("elbow"), body_left, first_row),
-                ("Hip", summary.get("hip"), col_right, first_row),
-                ("Knee", summary.get("knee"), body_left, second_row),
-            ):
-                text = angle_text(label, value)
-                if text is not None:
-                    ShootingAnalysisRenderer._put_fitted_text(
-                        frame, text, xx, baseline, col_width, body_fs,
-                        body_color,
-                    )
-
-            if has_speed:
-                ShootingAnalysisRenderer._put_fitted_text(
-                    frame,
-                    f"Speed {summary['speed']:.2f} m/s",
-                    body_left,
-                    y + int(round(96 * ui)),
-                    body_width,
-                    body_fs,
-                    body_color,
-                )
-
-            y = y1 + gap
-
-    @staticmethod
-    def _draw_panel(frame, lines, scale, height):
-        """Lower-left info panel above the video-controls strip; returns its
-        (x0, y0, x1, y1) or None."""
-        if not lines:
-            return None
-
-        font = cv2.FONT_HERSHEY_SIMPLEX
-        ui = max(1.0, scale)
-        title_size = 0.49 * ui
-        text_size = 0.46 * ui
-        line_h = int(round(22 * ui))
-        pad_x = int(round(12 * ui))
-        pad_y = int(round(11 * ui))
-        margin = int(round(12 * ui))
-        width = frame.shape[1]
-
-        max_w = min(int(round(350 * ui)), width - 2 * margin)
-        available_text_w = max_w - 2 * pad_x
-
-        sizes = []
-        widest = 0
-        for i, text in enumerate(lines):
-            font_size = title_size if i == 0 else text_size
-            tw = cv2.getTextSize(text, font, font_size, 1)[0][0]
-            if tw > available_text_w:
-                font_size *= available_text_w / tw
-            sizes.append(font_size)
-            widest = max(
-                widest,
-                cv2.getTextSize(text, font, font_size, 1)[0][0],
-            )
-
-        panel_w = min(max_w, widest + 2 * pad_x)
-        panel_h = line_h * len(lines) + 2 * pad_y
-
-        # Lower-left, lifted above the strip a browser's video controls
-        # cover. Not top-left: in side-view clips the hoop is often there.
-        x0 = margin
-        x1 = min(width - 1, x0 + panel_w)
-        y1 = height - max(
-            margin,
-            int(round(ShootingAnalysisRenderer.CONTROLS_SAFE_FRACTION * height)),
-        )
-        y0 = max(0, y1 - panel_h)
-        if y0 >= y1 or x0 >= x1:
-            return None
-
-        roi = frame[y0:y1, x0:x1]
-        dark = roi.copy()
-        dark[:] = (16, 19, 22)
-        cv2.addWeighted(dark, 0.88, roi, 0.12, 0, roi)
-        cv2.rectangle(
-            frame, (x0, y0), (x1, y1),
-            (88, 94, 99), 1, cv2.LINE_AA,
-        )
-
-        for i, (text, font_size) in enumerate(zip(lines, sizes)):
-            baseline = y0 + pad_y + (i + 1) * line_h - int(round(5 * ui))
-            color = (235, 238, 242) if i == 0 else (226, 231, 234)
-            cv2.putText(
-                frame, text, (x0 + pad_x, baseline),
-                font, font_size, color, 1, cv2.LINE_AA,
-            )
-
-        return (x0, y0, x1, y1)
+        limbs = [(a, b, OFF_SIDE_COLOR) for a, b in CROSS_LIMBS]
+        limbs += [(f"{other}_{a}", f"{other}_{b}", OFF_SIDE_COLOR) for a, b, _ in SIDE_LIMBS]
+        limbs += [(f"{side}_{a}", f"{side}_{b}", JOINT_COLORS[c]) for a, b, c in SIDE_LIMBS]
+        limbs = [limb for limb in limbs if limb[0] in points and limb[1] in points]
+        for a, b, _ in limbs:       # dark edge: readable on light backgrounds
+            cv2.line(frame, points[a], points[b], OUTLINE_COLOR, thin + 2, cv2.LINE_AA)
+        for a, b, color in limbs:
+            cv2.line(frame, points[a], points[b], color, thin, cv2.LINE_AA)
+        for joint, color in JOINT_COLORS.items():
+            point = points.get(f"{side}_{joint}")
+            if point is not None:
+                cv2.circle(frame, point, thin + 2, OUTLINE_COLOR, -1, cv2.LINE_AA)
+                cv2.circle(frame, point, thin + 1, color, -1, cv2.LINE_AA)
 
 
 class _FfmpegH264Writer:

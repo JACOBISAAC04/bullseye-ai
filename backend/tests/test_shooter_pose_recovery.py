@@ -109,7 +109,7 @@ class ShooterRecoveryTests(unittest.TestCase):
             pass
         # Crop 200x100 px: a normalised right angle is not a pixel right angle.
         spots={"SHOULDER":(.5,.2),"ELBOW":(.5,.6),"WRIST":(.9,.6),
-               "HIP":(.5,.9),"KNEE":(.6,1.),"ANKLE":(.6,1.)}
+               "HIP":(.5,.9),"KNEE":(.6,1.),"ANKLE":(.6,1.),"INDEX":(.95,.6)}
         lm=[]
         for side in ("LEFT","RIGHT"):
             for j in rec.KEY_JOINTS:

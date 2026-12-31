@@ -2,6 +2,7 @@
 """Release-aligned, descriptive two-video comparison renderer."""
 
 from pathlib import Path
+import json
 import math
 
 import cv2
@@ -37,6 +38,36 @@ def _video_info(path):
         }
     finally:
         capture.release()
+
+
+def _main_part(path, info):
+    """(frame count, video rectangle) of an analysed video's main part.
+
+    Since video-v2 the file also holds a chart panel and slow-motion replays;
+    ``overlay_data.json`` next to it says where they are. Older files have
+    neither: the whole frame and every frame are used.
+    """
+    whole = (info["frames"], None)
+    try:
+        layout = json.loads(
+            (Path(path).parent / "overlay_data.json").read_text(encoding="utf-8")
+        )["layout"]
+        frames, rect = layout["main_frames"], layout["video_rect"]
+        size = layout["size"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return whole
+    if (
+        type(frames) is not int
+        or not 1 <= frames <= info["frames"]
+        or not isinstance(rect, list)
+        or len(rect) != 4
+        or any(type(value) is not int or value < 0 for value in rect)
+        or size != [info["width"], info["height"]]
+        or not (0 < rect[2] <= info["width"] - rect[0])
+        or not (0 < rect[3] <= info["height"] - rect[1])
+    ):
+        return whole
+    return frames, rect
 
 
 def _frame_at(capture, index):
@@ -162,6 +193,9 @@ def render_synchronized_comparison(
     player_info = _video_info(player_video)
     reference_info = _video_info(reference_video)
 
+    player_info["frames"], player_info["rect"] = _main_part(player_video, player_info)
+    reference_info["frames"], reference_info["rect"] = _main_part(reference_video, reference_info)
+
     if player_release_frame >= player_info["frames"]:
         raise ValueError(
             "Player release frame outside video"
@@ -254,6 +288,9 @@ def render_synchronized_comparison(
                     frame = _frame_at(
                         capture, frame_index
                     )
+                    if info["rect"] is not None:
+                        x, y, w, h = info["rect"]
+                        frame = frame[y:y + h, x:x + w]
 
                     panel = _fit(
                         frame,

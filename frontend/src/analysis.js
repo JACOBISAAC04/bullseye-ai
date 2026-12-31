@@ -10,6 +10,20 @@ export function metricsUrl(jobId) {
   return `/video/results/${encodeURIComponent(jobId)}/metrics`;
 }
 
+export function verticalVideoUrl(jobId) {
+  return `/video/results/${encodeURIComponent(jobId)}/vertical-video`;
+}
+
+export function exportLabel(status) {
+  if (status?.state === "queued") {
+    return Number.isInteger(status.queue_position)
+      ? `9:16 video queued (position ${status.queue_position})`
+      : "9:16 video queued";
+  }
+  if (status?.state === "completed") return "Downloading 9:16 video…";
+  return status?.state === "running" ? "Preparing 9:16 video…" : "Download 9:16 video";
+}
+
 export function comparisonUrl(player, playerShot, reference, referenceShot) {
   const params = new URLSearchParams({
     reference_job_id: reference,
@@ -421,4 +435,63 @@ export function mechanicsRows(shot) {
 
   // Array.prototype.sort is stable: schema order is kept inside each group.
   return rows.sort((a, b) => Number(b.observed) - Number(a.observed));
+}
+
+const SEQUENCE_JOINTS = Object.freeze(["knee", "hip", "shoulder", "elbow", "wrist"]);
+const SEQUENCE_STATES = Object.freeze({
+  not_visible: "Not visible",
+  too_little_video: "Seen too briefly",
+  tracking_unclear: "Tracking unclear",
+  no_clear_peak: "No clear peak"
+});
+export const SEQUENCE_NOTE =
+  "2D image-plane estimate, uncalibrated and experimental. It describes when " +
+  "each joint moved fastest; it is not a score.";
+
+// Kinematic sequence of one shot, or null for analyses made before it
+// existed. The verdict is the backend's own sentence about the observed
+// joints. The wrist is listed greyed: it is not part of the order.
+export function kinematicSequence(shot) {
+  const block = shot?.kinematic_sequence;
+  if (!block || typeof block !== "object" || !block.peaks) return null;
+  // Below 60 fps the peak times are not shown: they would suggest an order.
+  const timed = block.status !== "frame_rate_too_low";
+  const rows = SEQUENCE_JOINTS.map(joint => {
+    const peak = block.peaks[joint];
+    const observed = peak?.observed === true
+      && Number.isFinite(peak.seconds_from_release)
+      && Number.isFinite(peak.degrees_per_second);
+    const seconds = observed ? peak.seconds_from_release : null;
+    const inOrder = joint !== "wrist";
+    return {
+      joint,
+      label: joint.charAt(0).toUpperCase() + joint.slice(1),
+      observed,
+      greyed: !observed || !inOrder,
+      valueText: observed
+        ? `${timed ? `${seconds > 0 ? "+" : ""}${seconds.toFixed(2)} s · ` : ""}${Math.round(peak.degrees_per_second)}°/s`
+        : (Object.hasOwn(SEQUENCE_STATES, peak?.state) ? SEQUENCE_STATES[peak.state] : "Not observed"),
+      reason: observed
+        ? (inOrder ? null : "Not validated, not used in the order")
+        : cleanReason(peak?.reason)
+    };
+  });
+  const verdict = typeof block.verdict === "string" ? block.verdict.trim() : "";
+  const armNote = typeof block.arm_note === "string" ? block.arm_note : null;
+  return { verdict: verdict || "Order not available for this analysis", armNote, timed, rows };
+}
+
+// Numbers that used to be drawn on the video and had no other place on the
+// results page. Only measured values are listed.
+export function videoMeasurementRows(shot) {
+  const number = (value, digits, unit = "") =>
+    typeof value === "number" && Number.isFinite(value) ? `${value.toFixed(digits)}${unit}` : null;
+  return [
+    ["Arm extension at release", number(shot?.release?.arm_extension_ratio, 3)],
+    ["Arm extension at follow-through", number(shot?.follow_through?.arm_extension_ratio, 3)],
+    ["Deepest knee bend before release (2D)", number(shot?.kinematic_sequence?.knee_bend?.angle, 1, "°")],
+    ["Ball speed at release (estimated)", number(shot?.release?.ball_velocity_meters_per_second, 2, " m/s")],
+    ["Average ball speed (estimated)", number(shot?.trajectory?.average_velocity_meters_per_second, 2, " m/s")],
+    ["Peak ball speed (estimated)", number(shot?.trajectory?.peak_velocity_meters_per_second, 2, " m/s")]
+  ].filter(([, valueText]) => valueText !== null).map(([label, valueText]) => ({ label, valueText }));
 }

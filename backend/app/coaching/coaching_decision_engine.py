@@ -277,13 +277,14 @@ class CoachingDecisionEngine:
         return result
 
 
-def write_json_atomic(path: Path, data: dict, *, overwrite: bool = False) -> None:
+def write_json_atomic(path: Path, data: dict, *, overwrite: bool = False,
+                      compact: bool = False) -> None:
     """Safely write one complete report without replacing an existing file."""
     path = Path(path)
     if path.exists() and not overwrite:
         raise FileExistsError(f"Output already exists: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)
+    content = json.dumps(data, ensure_ascii=False, indent=None if compact else 2, allow_nan=False)
     name = None
     try:
         with tempfile.NamedTemporaryFile(

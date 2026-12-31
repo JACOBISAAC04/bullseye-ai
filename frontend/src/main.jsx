@@ -9,7 +9,9 @@ import {
   fetchAnalysisStatus,
   failedAnalysisMessage,
   fetchShotStatistics,
-  saveShotOutcome
+  saveShotOutcome,
+  requestVerticalExport,
+  fetchVerticalExportStatus
 } from "./secure_api.js";
 import ArcadeShell from "./ArcadeShell.jsx";
 import CoachPlayerPicker from "./CoachPlayerPicker.jsx";
@@ -24,6 +26,11 @@ import { Scoreboard, PixelProgress } from "./pixel/pixel-components.jsx";
 import {
   metricsUrl,
   videoUrl,
+  verticalVideoUrl,
+  exportLabel,
+  kinematicSequence,
+  videoMeasurementRows,
+  SEQUENCE_NOTE,
   shotsFromMetrics,
   qualityWarnings,
   validatedOutcome,
@@ -93,6 +100,7 @@ function ShotCard({ shot, index, onLabel, saving }) {
   const follow = shot?.follow_through_2d;
   const mechanics = shot?.mechanics?.metrics || {};
   const rows = mechanicsRows(shot);
+  const measurements = videoMeasurementRows(shot);
   const outcome = validatedOutcome(shot);
 
   const releaseAngle = displayReleaseAngle2d(
@@ -156,6 +164,22 @@ function ShotCard({ shot, index, onLabel, saving }) {
         not assessed unless supported by visible evidence.
       </p>
 
+      <SequencePanel sequence={kinematicSequence(shot)} />
+
+      {measurements.length > 0 && (
+        <details>
+          <summary>Ball speed, arm extension and knee bend</summary>
+          <div className="mechanics-list">
+            {measurements.map(row => (
+              <div key={row.label}>
+                <span>{row.label}</span>
+                <span>{row.valueText}</span>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
       {Object.keys(mechanics).length > 0 && (
         <details>
           <summary>All mechanics evidence (including unavailable measurements)</summary>
@@ -181,6 +205,113 @@ function ShotCard({ shot, index, onLabel, saving }) {
         </details>
       )}
     </article>
+  );
+}
+
+function SequencePanel({ sequence }) {
+  if (!sequence) return null;
+  return (
+    <div className="sequence-panel">
+      <div className="sequence-heading">
+        <strong>Kinematic sequence (2D)</strong>
+      </div>
+      <p className="sequence-verdict">{sequence.verdict}</p>
+      {sequence.armNote && <p>{sequence.armNote}</p>}
+      <div className="mechanics-list">
+        {sequence.rows.map(row => (
+          <div key={row.joint} className={row.greyed ? "is-greyed" : undefined}>
+            <span>{row.label}</span>
+            <span>{row.valueText}{row.reason && <small>{row.reason}</small>}</span>
+          </div>
+        ))}
+      </div>
+      <p className="shot-note">{sequence.timed ? "Times are relative to the release. " : "Fastest movement of each joint just before the release. "}{SEQUENCE_NOTE}</p>
+    </div>
+  );
+}
+
+async function saveVerticalVideo(jobId) {
+  const response = await fetch(verticalVideoUrl(jobId), { cache: "no-store" });
+  if (!response.ok) throw new Error("The 9:16 video could not be downloaded.");
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bullseye_${jobId}_vertical.mp4`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function VerticalDownload({ jobId }) {
+  const [status, setStatus] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const mounted = React.useRef(true);
+  const active = React.useRef(false);          // one follow at a time
+
+  // Follow a queued or running export to its end; null if the page moved on.
+  async function follow(current) {
+    let failures = 0;
+    while (mounted.current) {
+      setStatus(current);
+      if (current.state === "failed") {
+        throw new Error(current.error?.message || "The 9:16 video could not be created.");
+      }
+      if (current.state !== "queued" && current.state !== "running") return current;
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      if (!mounted.current) return null;
+      try {
+        current = await fetchVerticalExportStatus(jobId);
+        failures = 0;
+      } catch (err) {
+        failures += 1;                       // the export goes on without us
+        if (failures >= 5) throw err;
+      }
+    }
+    return null;
+  }
+
+  async function run(first, save) {
+    if (active.current) return;
+    active.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const done = await follow(await first());
+      if (done && save) {
+        if (done.state !== "completed") throw new Error("The 9:16 video could not be created.");
+        await saveVerticalVideo(jobId);
+      }
+    } catch (err) {
+      if (mounted.current) {
+        setStatus(null);
+        setError(err?.message || "The 9:16 video could not be created.");
+      }
+    } finally {
+      active.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }
+
+  // After a reload, pick up an export that is still waiting or running.
+  React.useEffect(() => {
+    mounted.current = true;
+    fetchVerticalExportStatus(jobId).then(found => {
+      if (mounted.current && (found.state === "queued" || found.state === "running")) {
+        run(async () => found, false);
+      }
+    }).catch(() => {});                      // the button still works
+    return () => { mounted.current = false; };
+  }, [jobId]);
+
+  const waiting = busy && status?.state === "queued";
+  return (
+    <div className="vertical-download">
+      <button type="button" onClick={() => run(() => requestVerticalExport(jobId), true)} disabled={busy}>
+        {busy && !status ? "Requesting 9:16 video…" : exportLabel(busy ? status : null)}
+      </button>
+      {waiting && <p className="queue-note" role="status">Waiting for the server: it works on one video at a time.</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+    </div>
   );
 }
 
@@ -594,6 +725,7 @@ function App({ account }) {
                 src={videoUrl(jobId)}
                 className="result-video"
               />
+              <VerticalDownload key={jobId} jobId={jobId} />
 
               <Scoreboard
                 made={score.madeText}
@@ -693,7 +825,7 @@ style.textContent = `
   button:disabled { opacity: .55; cursor: wait; }
   .error { color: #ff8f8f; }
   .job-id { font-family: monospace; font-size: 12px; overflow-wrap: anywhere; }
-  .result-video { width: 100%; max-height: 540px; background: black; border-radius: 12px; margin-bottom: 22px; }
+  .result-video { width: 100%; max-height: min(88vh, 920px); background: black; border-radius: 12px; margin-bottom: 22px; }
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 36px; }
   .stats-grid > div, .shot-grid > div { background: #202938; border-radius: 12px; padding: 16px; }
   small { display: block; color: #9ba8bb; margin-bottom: 9px; }
@@ -712,6 +844,17 @@ style.textContent = `
   .be-hand-select { display: flex; align-items: center; gap: 8px; color: #dbe3ef; font-size: 14px; }
   .be-hand-select select { padding: 10px 12px; border-radius: 8px; background: #202938; color: #f2f4f8; border: 1px solid #344054; }
   .shooting-hand { margin: 4px 0 14px; color: #dbe3ef; font-weight: 700; }
+  .vertical-download { margin-bottom: 22px; }
+  /* Disabled here means "queued" or "preparing": keep the text readable. */
+  .arcade-shell .bullseye-app .vertical-download button:disabled { opacity: 1; background: #202938 !important; color: #dbe3ef !important; cursor: progress; }
+  .sequence-panel { background: #202938; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+  .sequence-panel p { margin: 8px 0; }
+  .sequence-panel small { margin: 4px 0 0; }
+  .sequence-panel .mechanics-list span:last-child { text-align: right; }
+  .sequence-panel .sequence-verdict { color: #f2f4f8; }
+  .sequence-panel .is-greyed { color: #98a5ba; }
+  .sequence-heading { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #dbe3ef; }
+  .sequence-heading strong { font-size: 17px; }
   .tips-panel { margin-bottom: 32px; }
   .tips-empty { border: 1px dashed #3b475c; border-radius: 12px; padding: 16px 18px; background: #182030; }
   .tips-empty strong { font-size: 17px; color: #dbe3ef; }

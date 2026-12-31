@@ -1,9 +1,11 @@
 # Bullseye — Development Status (public version)
 
-Updated 2026-12-30. This is a short version of a longer private development log. Commit hashes elsewhere in the docs refer to the private repository.
+Updated 2026-12-31. This is a short version of a longer private development log. Commit hashes elsewhere in the docs refer to the private repository.
 
 ## Working
 - Upload → person boxes → pose → ball → rim → shot segmentation → metrics → annotated H.264 video → coaching reports → tips, run by one queued worker with per-user limits.
+- Output video with a chart panel, one caption per phase, a shooter-only skeleton and 0.5× replays of each release; 9:16 export on request.
+- 9:16 exports and coach comparison videos wait in the same queue as analyses, so only one heavy job runs at a time. The results page shows the queue position of an export; no screen uses the comparison video yet.
 - Player and coach accounts, ownership guard on every result route, per-user history.
 - React frontend; Docker Compose deployment behind Caddy with HTTPS (live demo in `README.md`).
 - Evaluation harness: clip manifest, labelling tool, saved reports in `backend/eval/results/`.
@@ -11,6 +13,8 @@ Updated 2026-12-30. This is a short version of a longer private development log.
 ## Experimental
 - **Shot outcome (made/missed):** the detector returns `unknown`; no validated accuracy.
 - **Evidence-gated tips:** shown only when the gates below pass.
+- **Kinematic sequence:** 2D joint speeds around release. An order is given only from 60 fps, and no 60 fps clip has been tested yet. The wrist is shown but not used.
+- **Side-swap filter:** hides joints that jump to the other arm or leg for a few frames. Thresholds were set on four clips, not validated.
 - **Shot detection:** test-set recall 0.36 (10 of 28 shots), precision 0.83. Provisional: most test labels are unverified drafts.
 
 ## Not included in this repository

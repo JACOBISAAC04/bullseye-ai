@@ -64,7 +64,7 @@ def accounts():
 
 def test_all_result_routes_discovered():
     routes = result_routes(app)
-    assert len(routes) == 26  # + /status (2026-12-02), /tips (2026-12-16), outcome PUT (2026-12-19)
+    assert len(routes) == 31  # + comparison-video POST and /status (2026-12-31), /vertical-video (GET 2026-12-30; POST and /status 2026-12-31), + /status (2026-12-02), /tips (2026-12-16), outcome PUT (2026-12-19)
     assert all(
         "{job_id}" in route.path
         or "{player_job_id}" in route.path
@@ -103,14 +103,17 @@ def test_reference_job_requires_separate_ownership(accounts):
     store.assign_job(first, player["id"])
     store.assign_job(second, other["id"])
 
-    response = owner.get(
-        f"/video/results/{first}/shots/1/comparison-video",
-        params={
-            "reference_job_id": second,
-            "coach_approved": "true",
-        },
-    )
-    assert response.status_code == 404
+    for method, suffix in (("GET", ""), ("POST", ""), ("GET", "/status")):
+        response = owner.request(
+            method,
+            f"/video/results/{first}/shots/1/comparison-video{suffix}",
+            params={
+                "reference_job_id": second,
+                "coach_approved": "true",
+            },
+        )
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Analysis not found"
 
 
 def test_coach_denied_personalized_feedback(accounts):

@@ -151,6 +151,10 @@ from app.analysis.shooting_metrics import ShootingMetrics
 
 
 from app.analysis.shooting_analysis_renderer import ShootingAnalysisRenderer
+from app.analysis.kinematic_sequence import analyze_sequence, set_frames_of, shot_summary
+from app.analysis.side_swap_filter import reject_side_swaps
+from app.analysis import job_comparison_video
+from app.analysis import vertical_export
 
 
 
@@ -1822,6 +1826,17 @@ def run_full_analysis(video_path: Path, job_id: str, progress_callback=None, out
     # carries the same shot arm (B17: Phase 5 rejected mismatched arms).
     shooting_hand_report = apply_declared_hand(shot_result["shots"], shooting_hand)
 
+    # Joints that jump to the other side of the body for a few frames count as
+    # not visible in every measurement below. After shot detection, so the
+    # detected shots cannot change. Optional: must not fail the analysis.
+    side_swap_report = None
+    try:
+        pose_result["frames"], side_swap_report = reject_side_swaps(
+            pose_result["frames"], float(ball_result["fps"])
+        )
+    except Exception:
+        logger.exception("Side-swap filter failed for job %s", job_id)
+
 
 
 
@@ -2166,6 +2181,7 @@ def run_full_analysis(video_path: Path, job_id: str, progress_callback=None, out
         if filtered_ball_frames else 0.0
     )
     metrics_result["shooting_hand"] = shooting_hand_report
+    metrics_result["side_swap_filter"] = side_swap_report
     metrics_result["input_quality"] = input_quality.build_report(
         _input_probe,
         _input_format_warnings,
@@ -2174,6 +2190,22 @@ def run_full_analysis(video_path: Path, job_id: str, progress_callback=None, out
             rim_frames, _accepted_ball_rate, len(shot_result["shots"])
         ),
     )
+
+    # Kinematic sequence (EXPERIMENTAL, 2D): optional, must not fail the
+    # analysis. Without it the video is drawn with an empty chart.
+    try:
+        sequence_report = analyze_sequence(
+            shot_result["shots"], pose_result["frames"], float(ball_result["fps"]),
+            set_frames_of(metrics_result["shots"]),
+        )
+        for _index, _metric_shot in enumerate(metrics_result["shots"]):
+            _metric_shot["kinematic_sequence"] = shot_summary(sequence_report, _index)
+    except Exception:
+        logger.exception("Kinematic sequence failed for job %s", job_id)
+        for _metric_shot in metrics_result["shots"]:
+            _metric_shot.pop("kinematic_sequence", None)
+        sequence_report = analyze_sequence(shot_result["shots"], [], 30.0)
+
     with metrics_path.open(
 
 
@@ -2300,7 +2332,8 @@ def run_full_analysis(video_path: Path, job_id: str, progress_callback=None, out
 
 
 
-    ShootingAnalysisRenderer().render(
+    renderer = ShootingAnalysisRenderer()
+    renderer.render(
 
 
 
@@ -2346,7 +2379,24 @@ def run_full_analysis(video_path: Path, job_id: str, progress_callback=None, out
             (lambda done, total: progress_callback('render', done, total))
             if progress_callback is not None else None
         ),
+        sequence_report=sequence_report,
     )
+
+    # Saved drawing data: the 9:16 export and the comparison video read it.
+    try:
+        from app.coaching.coaching_decision_engine import write_json_atomic
+        write_json_atomic(
+            output_dir / vertical_export.OVERLAY_FILENAME,
+            vertical_export.build_overlay_data(
+                source_name=video_path.name, fps=pose_result["fps"],
+                shots=shot_result["shots"], metrics=metrics_result,
+                pose_frames=pose_result["frames"], rim_frames=rim_frames,
+                sequence_report=sequence_report, layout=renderer.layout_info,
+            ),
+            compact=True,
+        )
+    except Exception:
+        logger.exception("Overlay data not saved for job %s", job_id)
 
 
 
@@ -6914,227 +6964,71 @@ def download_shot_tips(job_id: UUID):
     )
 
 
-@router.get(
+COMPARISON_DIR = Path("data/comparisons")
+_COMPARISON_ROUTE = "/results/{player_job_id}/shots/{player_shot_number}/comparison-video"
 
 
-    "/results/{player_job_id}/shots/"
-
-
-    "{player_shot_number}/comparison-video"
-
-
-)
-
-
-def download_comparison_video(
-
-
+def _comparison_request(
     player_job_id: UUID,
-
-
     player_shot_number: int,
-
-
     reference_job_id: UUID,
-
-
     reference_shot_number: int = 1,
-
-
     coach_approved: bool = False,
-
-
-):
-
-
-    """Generate a release-aligned coach comparison MP4."""
-
-
-
-
-
-    from pathlib import Path
-
-
-    from app.analysis.job_comparison_video import (
-
-
-        create_job_comparison_video,
-
-
-    )
-
-
-
-
-
+) -> tuple:
+    """Validated (player job, shot, reference job, shot) for the three routes."""
     if not coach_approved:
-
-
-        raise HTTPException(
-
-
-            status_code=422,
-
-
-            detail="Coach approval must be confirmed",
-
-
-        )
-
-
-
-
-
-    if (
-
-
-        player_shot_number < 1
-
-
-        or reference_shot_number < 1
-
-
-    ):
-
-
-        raise HTTPException(
-
-
-            status_code=422,
-
-
-            detail="Shot numbers must be positive",
-
-
-        )
-
-
-
-
-
+        raise HTTPException(status_code=422, detail="Coach approval must be confirmed")
+    if player_shot_number < 1 or reference_shot_number < 1:
+        raise HTTPException(status_code=422, detail="Shot numbers must be positive")
     if player_job_id == reference_job_id:
+        raise HTTPException(status_code=422, detail="Player and reference jobs must differ")
+    return str(player_job_id), player_shot_number, str(reference_job_id), reference_shot_number
 
 
-        raise HTTPException(
+def _comparison_path(pair: tuple) -> Path:
+    return COMPARISON_DIR / job_comparison_video.comparison_filename(
+        job_comparison_video.comparison_id(*pair))
 
 
-            status_code=422,
+def _comparison_status(pair: tuple) -> dict:
+    return _render_status(
+        analysis_jobs.COMPARISON, job_comparison_video.comparison_id(*pair),
+        _file_ready(_comparison_path(pair)))
 
 
-            detail="Player and reference jobs must differ",
+@router.post(_COMPARISON_ROUTE, status_code=202)
+def request_comparison_video(pair: tuple = Depends(_comparison_request)):
+    """Queue a release-aligned coach comparison MP4.
 
-
-        )
-
-
-
-
-
-    comparison_dir = Path("data/comparisons")
-
-
-    comparison_dir.mkdir(
-
-
-        parents=True,
-
-
-        exist_ok=True,
-
-
-    )
-
-
-
-
-
+    It waits in the same single-worker queue as analyses and 9:16 exports.
+    Poll ``comparison-video/status``, then GET ``comparison-video``."""
+    if _file_ready(_comparison_path(pair)):
+        return _comparison_status(pair)
     try:
-
-
-        result = create_job_comparison_video(
-
-
-            ANALYZED_DIR,
-
-
-            comparison_dir,
-
-
-            player_job_id,
-
-
-            player_shot_number,
-
-
-            reference_job_id,
-
-
-            reference_shot_number,
-
-
-            coach_approved=True,
-
-
-        )
-
-
-
-
-
+        job_comparison_video.check_comparison_inputs(ANALYZED_DIR, *pair, coach_approved=True)
     except FileNotFoundError as exc:
-
-
-        raise HTTPException(
-
-
-            status_code=404,
-
-
-            detail=str(exc),
-
-
-        ) from exc
-
-
-
-
-
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return _queue_render(
+        _analysis_jobs().submit_comparison, job_comparison_video.comparison_id(*pair), *pair)
 
 
+@router.get(_COMPARISON_ROUTE + "/status")
+def comparison_video_status(pair: tuple = Depends(_comparison_request)):
+    return _comparison_status(pair)
+
+
+@router.get(_COMPARISON_ROUTE)
+def download_comparison_video(pair: tuple = Depends(_comparison_request)):
+    """Serve the finished comparison video. Never renders: see the POST route."""
+    path = _comparison_path(pair)
+    if not _file_ready(path):
         raise HTTPException(
-
-
-            status_code=422,
-
-
-            detail=str(exc),
-
-
-        ) from exc
-
-
-
-
-
-    return FileResponse(
-
-
-        result["video_path"],
-
-
-        media_type="video/mp4",
-
-
-        filename=result["video_filename"],
-
-
-    )
-
-
-
-
+            status_code=404,
+            detail="The comparison video is not ready. Request it first.",
+        )
+    return FileResponse(path, media_type="video/mp4", filename=path.name)
 
 
 @router.get("/results/{job_id}/browser-video")
@@ -7178,6 +7072,99 @@ def stream_browser_video(job_id: UUID):
         content_disposition_type="inline",
 
     )
+
+
+def _file_ready(path: Path) -> bool:
+    return path.is_file() and path.stat().st_size > 0
+
+
+def _export_ready(job_id: str) -> bool:
+    return _file_ready(ANALYZED_DIR / job_id / vertical_export.VERTICAL_FILENAME)
+
+
+def _render_status(kind: str, job_id: str, ready: bool) -> dict:
+    """The file decides "completed": videos made before the queue have no row."""
+    status = _analysis_jobs().store.status(job_id, kind=kind)
+    base = {"schema_version": analysis_jobs.SCHEMA_VERSION, "job_id": job_id,
+            "queue_position": None, "error": None}
+    if ready:
+        return {**base, "state": "completed"}
+    if status is None or status["state"] == "completed":
+        return {**base, "state": "not_requested"}
+    return status
+
+
+def _export_status(job_id: str) -> dict:
+    return _render_status(analysis_jobs.EXPORT, job_id, _export_ready(job_id))
+
+
+def _queue_render(submit, *args) -> dict:
+    try:
+        return submit(*args)
+    except JobLimitError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"code": exc.code, "message": exc.user_message},
+        ) from exc
+
+
+@router.post("/results/{job_id}/vertical-video", status_code=202)
+def request_vertical_video(job_id: UUID):
+    """Queue the 9:16 version for phones (made from saved data, no detectors).
+
+    It waits in the same single-worker queue as analyses. Poll
+    ``vertical-video/status``, then GET ``vertical-video``."""
+    job_id = str(job_id)
+    if not _export_ready(job_id):
+        if not (ANALYZED_DIR / job_id / vertical_export.OVERLAY_FILENAME).is_file():
+            raise HTTPException(
+                status_code=404,
+                detail="The 9:16 video is not available for this analysis",
+            )
+        return _queue_render(_analysis_jobs().submit_export, job_id)
+    return _export_status(job_id)
+
+
+@router.get("/results/{job_id}/vertical-video/status")
+def vertical_video_status(job_id: UUID):
+    return _export_status(str(job_id))
+
+
+@router.get("/results/{job_id}/vertical-video")
+def download_vertical_video(job_id: UUID):
+    """Serve the finished 9:16 video. Never renders: see the POST route."""
+    if not _export_ready(str(job_id)):
+        raise HTTPException(
+            status_code=404,
+            detail="The 9:16 video is not ready. Reload the page and request it again.",
+        )
+    return FileResponse(
+        ANALYZED_DIR / str(job_id) / vertical_export.VERTICAL_FILENAME,
+        media_type="video/mp4", filename=f"{job_id}_vertical.mp4",
+    )
+
+
+class _ExportSourceMissing(Exception):
+    code = "source_missing"
+    user_message = "The original video is no longer available."
+
+
+def _run_queued_job(job: dict) -> None:
+    """Worker callback for every kind of job; the worker runs one at a time."""
+    if job["kind"] == analysis_jobs.EXPORT:
+        try:
+            vertical_export.create_vertical_video(ANALYZED_DIR / job["job_id"], UPLOAD_DIR)
+        except FileNotFoundError as exc:
+            raise _ExportSourceMissing from exc
+    elif job["kind"] == analysis_jobs.COMPARISON:
+        pair = (job["player_job_id"], job["player_shot_number"],
+                job["reference_job_id"], job["reference_shot_number"])
+        if not _file_ready(_comparison_path(pair)):
+            COMPARISON_DIR.mkdir(parents=True, exist_ok=True)
+            job_comparison_video.create_job_comparison_video(
+                ANALYZED_DIR, COMPARISON_DIR, *pair, coach_approved=True)
+    else:
+        _run_analysis_job(job)
 
 
 def _progress_call(method, request_id, *args):
@@ -7235,7 +7222,7 @@ def _analysis_jobs():
                 daily_limit=daily,
                 queue_limit=queue,
             )
-            _ANALYSIS_JOBS = analysis_jobs.AnalysisJobService(store, _run_analysis_job)
+            _ANALYSIS_JOBS = analysis_jobs.AnalysisJobService(store, _run_queued_job)
         return _ANALYSIS_JOBS
 
 

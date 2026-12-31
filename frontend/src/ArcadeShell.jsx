@@ -1,6 +1,21 @@
 import React, { useEffect, useState } from "react";
 import "./mask_arcade.css";
 import CourtScene from "./pixel/CourtScene.jsx";
+
+const SOURCE_CODE_URL = "https://github.com/JACOBISAAC04/bullseye-ai";
+
+function SourceCodeLink() {
+  return (
+    <a
+      className="arcade-link"
+      href={SOURCE_CODE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Source code
+    </a>
+  );
+}
 import {
   initialArcadeState,
   selectArcadeRole,
@@ -299,6 +314,7 @@ export default function ArcadeShell({ renderDashboard }) {
           {typeof renderDashboard === "function"
             ? renderDashboard(account)
             : <p role="status">Dashboard integration pending.</p>}
+          <p className="arcade-footer"><SourceCodeLink /></p>
         </div>
       </div>
     );
@@ -447,6 +463,8 @@ export default function ArcadeShell({ renderDashboard }) {
         <p className="arcade-footer">
           ORIGINAL PIXEL-ARCADE INTERFACE // SHOT RESULTS REQUIRE VISIBLE
           EVIDENCE // UNKNOWN MEASUREMENTS STAY UNKNOWN
+          <br />
+          <SourceCodeLink />
         </p>
       </div>
     </div>

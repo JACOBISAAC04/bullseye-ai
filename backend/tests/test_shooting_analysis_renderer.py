@@ -1,4 +1,5 @@
-"""Rendered-video overlay: flight path, current-shot emphasis, panel, labels.
+"""Rendered-video overlay: flight path, current-shot emphasis, layout,
+shooter-only skeleton, replays.
 
 Synthetic black video; checks pixel colours in the rendered output (lossy
 H.264, so colour checks use tolerances)."""
@@ -9,7 +10,10 @@ import cv2
 import numpy as np
 import pytest
 
-from app.analysis.shooting_analysis_renderer import ShootingAnalysisRenderer as R
+from app.analysis.shooting_analysis_renderer import (
+    ShootingAnalysisRenderer as R,
+    shooter_frames,
+)
 
 W, H, FRAMES, FPS = 640, 360, 60, 30.0
 GREEN, RED = (0, 255, 0), (0, 0, 255)
@@ -109,62 +113,6 @@ def test_only_the_current_shot_has_the_marker_dot(tmp_path):
     assert frame[324:327, 594:607, 1].max() < 60
 
 
-def test_info_panel_sits_above_the_video_controls_strip(tmp_path):
-    frames = _render(tmp_path, [_shot(1, 1, 10, 20, GREEN, 120, 100)])
-    frame = frames[15]
-    safe = int(round(R.CONTROLS_SAFE_FRACTION * H))
-    # Controls strip left clear (the panel border sits on its top row; +3 px
-    # for compression blur).
-    assert frame[H - safe + 3:H, 0:350].max() < 40
-    assert frame[H // 2:H - safe, 0:350].max() > 150  # panel text/border above it
-    assert frame[0:60, 0:200].max() < 40            # top-left (hoop side) left clear
-
-
-def test_summary_cards_stop_above_panel_on_narrow_video():
-    frame = np.zeros((640, 360, 3), dtype=np.uint8)
-    panel = (12, 150, 300, 520)
-    summary = {"title": "Shot 1 / Right", "elbow": 140.0, "hip": 160.0, "knee": 165.0,
-               "speed": None, "color": GREEN}
-    R._draw_summary_boxes(frame, [summary, dict(summary), dict(summary)], 1.0, 360, avoid=panel)
-    card_cols = frame[:, 360 - 240:360]
-    assert card_cols[:panel[1]].max() > 0           # first card above the panel
-    assert card_cols[panel[1]:].max() == 0          # nothing over or below it
-
-
-def test_summary_cards_ignore_panel_when_columns_do_not_overlap():
-    frame = np.zeros((360, 640, 3), dtype=np.uint8)
-    summary = {"title": "Shot 1 / Right", "elbow": 140.0, "hip": 160.0, "knee": 165.0,
-               "speed": None, "color": GREEN}
-    R._draw_summary_boxes(frame, [summary] * 3, 1.0, 640, avoid=(12, 150, 300, 290))
-    assert frame[200:300, 400:640].max() > 0        # third card may go beside the panel
-
-
-def test_skeleton_has_no_floating_angle_numbers():
-    frame = np.zeros((360, 640, 3), dtype=np.uint8)
-    pose = {
-        "pose_detected": True,
-        "right_shoulder": {"x": 300, "y": 100}, "right_elbow": {"x": 340, "y": 140},
-        "right_wrist": {"x": 330, "y": 80}, "right_hip": {"x": 300, "y": 220},
-        "right_knee": {"x": 310, "y": 280}, "right_ankle": {"x": 305, "y": 340},
-    }
-    R._draw_skeleton(frame, pose, 1.0)
-    assert frame.max() > 0                           # skeleton drawn
-    b, g, r = frame[..., 0].astype(int), frame[..., 1].astype(int), frame[..., 2].astype(int)
-    yellow = (g > 200) & (r > 200) & (b < 80)        # old label colour (BGR 0,255,255)
-    assert not yellow.any()
-    assert not hasattr(R, "_draw_angle_labels")
-
-
-def test_velocity_overlay_lines_are_labelled_estimated():
-    from app.analysis.shooting_analysis_renderer import ShootingAnalysisRenderer as R
-    release = R._metric_lines({"release": {"ball_velocity_meters_per_second": 4.2}}, "RELEASE")
-    flight = R._metric_lines({"trajectory": {"average_velocity_meters_per_second": 3.1,
-                                             "peak_velocity_meters_per_second": 5.0}}, "FLIGHT")
-    assert "Velocity (estimated): 4.20 m/s" in release
-    assert "Avg velocity (estimated): 3.10 m/s" in flight
-    assert "Peak velocity (estimated): 5.00 m/s" in flight
-
-
 # ----- overlay clarity (2026-12-19) ----------------------------------------
 
 def _row_thickness(frame, x, y_centre, channel):
@@ -186,7 +134,9 @@ def test_render_writes_h264_when_ffmpeg_is_available(tmp_path):
     _render(tmp_path, [_shot(1, 1, 10, 20, GREEN, 340, 320)])
     meta = inspect_video(tmp_path / "out.mp4")
     assert meta.browser_compatible, meta.codec
-    assert (meta.frames, meta.width, meta.height) == (FRAMES, W, H)
+    replay = 2 * (min(FRAMES, 10 + 21) - 1 + 1)         # release 10: frames 1-31, twice
+    assert (meta.frames, meta.width) == (FRAMES + replay, W)
+    assert meta.height > H                              # chart panel below the video
     assert abs(meta.fps - FPS) < 0.01
 
 
@@ -198,7 +148,7 @@ def test_render_falls_back_to_mp4v_without_ffmpeg(tmp_path, monkeypatch):
         raise RuntimeError("no ffmpeg")
     monkeypatch.setattr(imageio_ffmpeg, "get_ffmpeg_exe", missing)
     frames = _render(tmp_path, [_shot(1, 1, 10, 20, GREEN, 340, 320)])
-    assert len(frames) == FRAMES
+    assert len(frames) == FRAMES + 62
     # OpenCV's mp4v writer reports FourCC "FMP4" (MPEG-4 Part 2) on read.
     assert inspect_video(tmp_path / "out.mp4").codec.lower() in ("mp4v", "fmp4")
 
@@ -262,39 +212,105 @@ def test_observed_links_stay_solid():
     assert len(on) == 1 and gaps == []
 
 
-def test_panel_measurement_frame_per_phase():
-    from app.analysis.shooting_analysis_renderer import ShootingAnalysisRenderer as R
-    data = {
-        "set": {"frame": 300},
-        "release": {"frame": 407, "angle_frame": 412},
-        "follow_through": {"frame": 411},
-    }
-    assert R._measurement_frame(data, "SET") == 300
-    assert R._measurement_frame(data, "RELEASE") == 412
-    assert R._measurement_frame(data, "FOLLOW-THROUGH") == 411
-    assert R._measurement_frame(data, "FLIGHT") is None
-    assert R._measurement_frame({"release": {"frame": 407}}, "RELEASE") == 407
-    for bad in (None, 0, -3, 4.0, True, "412"):
-        assert R._measurement_frame({"set": {"frame": bad}}, "SET") is None
-    assert R._measurement_frame({}, "SET") is None
+# ----- video-v2 (2026-12-30) -------------------------------------------------
+
+def _person(x, y=100.0, size=60.0, visibility=0.9):
+    def point(dx, dy):
+        return {"x": x + dx, "y": y + dy, "visibility": visibility}
+    pose = {"pose_detected": True}
+    for side, dx in (("left", -8), ("right", 8)):
+        pose.update({
+            f"{side}_shoulder": point(dx, 0), f"{side}_elbow": point(dx + 15, 15),
+            f"{side}_wrist": point(dx + 20, -10), f"{side}_index": point(dx + 22, -18),
+            f"{side}_hip": point(dx, size), f"{side}_knee": point(dx, size + 40),
+            f"{side}_ankle": point(dx, size + 80),
+        })
+    return pose
 
 
-def test_panel_phase_label_names_the_measurement_frame(tmp_path, monkeypatch):
-    captured = []
-    original = R._draw_panel
+def test_skeleton_uses_joint_colours_on_the_shooting_side_and_skips_hidden_joints():
+    from app.analysis.video_layout import JOINT_COLORS
+    pose = _person(300)
+    frame = np.zeros((360, 640, 3), dtype=np.uint8)
+    R._draw_skeleton(frame, pose, 1.0, "right")
+    assert tuple(int(v) for v in frame[180, 308]) == JOINT_COLORS["knee"]
+    assert tuple(int(v) for v in frame[180, 292]) != JOINT_COLORS["knee"]
+    pose["right_ankle"]["visibility"] = 0.4
+    hidden = np.zeros((360, 640, 3), dtype=np.uint8)
+    R._draw_skeleton(hidden, pose, 1.0, "right")
+    assert hidden[225, 308].max() == 0
 
-    def spy(frame, lines, *args, **kwargs):
-        captured.append(list(lines))
-        return original(frame, lines, *args, **kwargs)
 
-    monkeypatch.setattr(R, "_draw_panel", staticmethod(spy))
-    shot = _shot(1, 2, 8, 12, (0, 255, 0), 300, 100)
-    metrics = {"shots": [{"set": {"frame": 5, "elbow_angle": 90.0},
-                          "release": {"frame": 8, "angle_frame": 10, "elbow_angle": 170.0},
-                          "follow_through": {"frame": 11, "knee_angle": 175.0}}]}
-    R().render(_video(tmp_path / "in.avi"), {"shots": [shot]}, metrics, str(tmp_path / "out.mp4"))
-    labels = {lines[1] for lines in captured if len(lines) > 1 and lines[1].startswith("Shot 1")}
-    assert "Shot 1 (right) | SET @ f5" in labels
-    assert "Shot 1 (right) | RELEASE @ f10" in labels
-    assert "Shot 1 (right) | FOLLOW-THROUGH @ f11" in labels
-    assert not any("FLIGHT @" in label for label in labels)  # no angles in flight
+def test_only_the_shooter_is_tracked_through_a_jump_to_a_bystander():
+    poses = [_person(300 + i) for i in range(20)] + [_person(60) for _ in range(5)] \
+        + [_person(325 + i) for i in range(20)]
+    kept = shooter_frames(poses, [{"release_frame": 10}], 30.0)
+    assert set(range(1, 21)) <= kept
+    assert not kept & set(range(21, 26))
+    assert set(range(26, 46)) <= kept
+    assert shooter_frames([], [], 30.0) == set()
+    assert shooter_frames([{"pose_detected": False}], [{"release_frame": 1}], 30.0) == set()
+
+
+def test_replays_repeat_the_release_window_after_the_main_part(tmp_path):
+    shots = [_shot(1, 1, 10, 20, GREEN, 340, 320), _shot(2, 35, 45, 55, RED, 300, 280)]
+    calls = []
+    renderer = R()
+    renderer.render(
+        _video(tmp_path / "in.avi"), {"shots": shots}, {"shots": [{}, {}]}, str(tmp_path / "o.mp4"),
+        progress_callback=lambda done, total: calls.append((done, total)))
+    windows = R._replay_windows(shots, FRAMES, FPS)
+    assert windows == [(0, 1, 31), (1, 21, 60)]
+    info = renderer.layout_info
+    assert info["main_frames"] == FRAMES
+    assert info["replay_frames"] == 2 * (31 + 40)
+    # One constant total and a rising count, as live_progress requires.
+    assert len({total for _, total in calls}) == 1
+    assert [done for done, _ in calls] == sorted(done for done, _ in calls)
+    assert calls[-1][0] == calls[-1][1] == FRAMES + 142
+
+
+def test_replay_shows_only_its_own_shot(tmp_path):
+    shots = [_shot(1, 1, 10, 20, GREEN, 345, 330), _shot(2, 25, 35, 45, RED, 300, 290)]
+    frames = _render(tmp_path, shots)
+    last = frames[-1]                            # end of shot 2's replay
+    assert _channel_max(last, 290, channel=2) > 200
+    assert _channel_max(last, 330, channel=1) < 60
+
+
+def test_shot_without_release_has_no_replay(tmp_path):
+    shot = _shot(1, 1, 10, 20, GREEN, 340, 320)
+    shot["release_frame"] = None
+    assert len(_render(tmp_path, [shot])) == FRAMES
+
+
+def test_vertical_layout_is_9_by_16(tmp_path):
+    from app.analysis.browser_video import inspect_video
+    renderer = R()
+    out = tmp_path / "v.mp4"
+    renderer.render(_video(tmp_path / "in.avi"), {"shots": []}, {"shots": []}, str(out), layout="vertical")
+    meta = inspect_video(out)
+    assert (meta.width, meta.height, meta.frames) == (1080, 1920, FRAMES)
+    assert meta.browser_compatible
+    with pytest.raises(ValueError):
+        renderer.render(str(tmp_path / "in.avi"), {"shots": []}, {"shots": []}, str(out), layout="square")
+
+
+def test_no_stat_panels_remain():
+    for name in ("_draw_panel", "_draw_summary_boxes", "_metric_lines", "_build_shot_summary"):
+        assert not hasattr(R, name)
+
+
+def test_replays_fade_in_without_touching_the_main_part(tmp_path):
+    shot = _shot(1, 1, 10, 20, GREEN, 340, 320)
+    faded = _render(tmp_path, [shot])
+    old, R.CROSSFADE_SECONDS = R.CROSSFADE_SECONDS, 0.0
+    try:
+        (tmp_path / "cut").mkdir()
+        cut = _render(tmp_path / "cut", [shot])
+    finally:
+        R.CROSSFADE_SECONDS = old
+    assert len(faded) == len(cut)
+    difference = [np.abs(a.astype(int) - b.astype(int)).max() for a, b in zip(faded, cut)]
+    assert max(difference[:FRAMES - 3]) <= 12      # compression only
+    assert difference[FRAMES + 1] > 40             # the first replay frames are blended

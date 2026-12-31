@@ -31,9 +31,12 @@ def install_result_access_guard(app):
     # 24 since 2026-12-02: /video/results/{job_id}/status (queued analysis).
     # 25 since 2026-12-16: /video/results/{job_id}/tips (evidence tips, D4).
     # 26 since 2026-12-19: PUT /api/jobs/{job_id}/shots/{n}/outcome (labels).
-    if len(routes) != 26:
+    # 27 since 2026-12-30: /video/results/{job_id}/vertical-video (9:16 export).
+    # 29 since 2026-12-31: POST vertical-video (queue it) and vertical-video/status.
+    # 31 since 2026-12-31: POST comparison-video (queue it) and comparison-video/status.
+    if len(routes) != 31:
         raise RuntimeError(
-            f"Expected 26 result routes, found {len(routes)}"
+            f"Expected 31 result routes, found {len(routes)}"
         )
 
     for route in routes:

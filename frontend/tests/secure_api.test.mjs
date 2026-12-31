@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 import {
   readCsrfCookie,
+  requestVerticalExport,
+  fetchVerticalExportStatus,
   registerAccount,
   loginAccount,
   currentAccount,
@@ -411,4 +413,39 @@ test("shot outcome labels reject bad input before any request", () => {
   assert.throws(() => saveShotOutcome(job, 0, "made", "t"), /Invalid shot number/);
   assert.throws(() => saveShotOutcome(job, 1.5, "made", "t"), /Invalid shot number/);
   assert.throws(() => saveShotOutcome(job, 1, "scored", "t"), /Made, Missed or Unknown/);
+});
+
+test("9:16 export is requested with CSRF, polled, and refusals are readable", async () => {
+  const job = "123e4567-e89b-42d3-a456-426614174000";
+  const calls = [];
+  let restore = withFetch(async (url, options) => {
+    calls.push({ url, options });
+    return mockResponse({ state: "queued", queue_position: 2 });
+  });
+  try {
+    assert.equal((await requestVerticalExport(job, "csrf-test-token")).queue_position, 2);
+    await fetchVerticalExportStatus(job);
+    assert.equal(calls[0].url, `/video/results/${job}/vertical-video`);
+    assert.equal(calls[0].options.method, "POST");
+    assert.equal(calls[0].options.headers["x-bullseye-csrf"], "csrf-test-token");
+    assert.equal(calls[1].url, `/video/results/${job}/vertical-video/status`);
+    await assert.rejects(fetchVerticalExportStatus("../x"), /Invalid analysis job ID/);
+  } finally {
+    restore();
+  }
+
+  const refuse = (status, body) => withFetch(async () =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
+  restore = refuse(503, { detail: { code: "queue_full", message: "The server is busy right now." } });
+  try {
+    await assert.rejects(requestVerticalExport(job, "t"), /server is busy/);
+  } finally {
+    restore();
+  }
+  restore = refuse(404, { detail: "x" });
+  try {
+    await assert.rejects(requestVerticalExport(job, "t"), /not available for this analysis/);
+  } finally {
+    restore();
+  }
 });

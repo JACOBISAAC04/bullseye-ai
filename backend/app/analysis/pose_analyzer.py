@@ -41,7 +41,7 @@ class PoseAnalyzer:
         return angle
 
 
-    POSE_JOINTS = ("shoulder", "elbow", "wrist", "hip", "knee", "ankle")
+    POSE_JOINTS = ("shoulder", "elbow", "wrist", "hip", "knee", "ankle", "index")
 
     def landmark_payload(self, landmarks, width, height):
         """Pixel landmarks (with visibility) and gated pixel-space angles.

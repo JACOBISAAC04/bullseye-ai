@@ -6,8 +6,12 @@ cards, tips) comes from here:
 * ``landmark_joint_angle`` computes an angle in **image pixels** from three
   landmarks and returns None unless all three have visibility >= 0.5.
   PoseAnalyzer and shooter-pose recovery store its results on each pose
-  frame as ``{side}_elbow_angle``, ``{side}_hip_angle`` and
-  ``{side}_knee_angle``.
+  frame as ``{side}_elbow_angle``, ``{side}_hip_angle``,
+  ``{side}_knee_angle``, ``{side}_shoulder_angle`` and
+  ``{side}_wrist_angle``.
+* ``landmark_signed_angle`` is the same angle with its bend direction kept,
+  so a joint that passes through straight (the wrist snap) does not fold back
+  at 180 degrees. Only the kinematic sequence uses it, for velocities.
 * ``pose_side_angles`` reads those stored values; nothing downstream
   recomputes an angle from raw landmark points.
 * ``release_angles`` is the one release rule: elbow = largest elbow angle
@@ -18,7 +22,8 @@ The follow-through and set frames come from ``shot_phases.detect_shot_phases``.
 
 Angles are descriptive 2D image-plane values, not 3D or calibrated
 measurements. Elbow = shoulder-elbow-wrist, hip = shoulder-hip-knee,
-knee = hip-knee-ankle.
+knee = hip-knee-ankle, shoulder = hip-shoulder-elbow, wrist =
+elbow-wrist-index knuckle (the pose model's coarse hand point).
 """
 
 from __future__ import annotations
@@ -33,7 +38,11 @@ JOINT_LANDMARKS = {
     "elbow": ("shoulder", "elbow", "wrist"),
     "hip": ("shoulder", "hip", "knee"),
     "knee": ("hip", "knee", "ankle"),
+    "shoulder": ("hip", "shoulder", "elbow"),
+    "wrist": ("elbow", "wrist", "index"),
 }
+# The joints behind ``pose_side_angles`` (metrics, mechanics, tips), in order.
+METRIC_JOINTS = ("elbow", "hip", "knee")
 
 
 def _finite(value: Any) -> float | None:
@@ -70,24 +79,41 @@ def pixel_angle(a: tuple[float, float], b: tuple[float, float],
     return math.degrees(math.acos(max(-1.0, min(1.0, cosine))))
 
 
-def landmark_joint_angle(landmarks: dict, side: str, joint: str) -> float | None:
-    """Gated pixel-space angle from landmark dicts keyed like ``right_elbow``.
-
-    Each landmark needs pixel ``x``/``y`` and ``visibility``.
-    """
+def _joint_points(landmarks: dict, side: str, joint: str) -> list | None:
     if side not in ("left", "right"):
         raise ValueError("side must be left or right")
     if joint not in JOINT_LANDMARKS:
         raise ValueError("unknown joint")
     points = [_visible_point(landmarks.get(f"{side}_{name}"))
               for name in JOINT_LANDMARKS[joint]]
-    if any(point is None for point in points):
+    return None if any(point is None for point in points) else points
+
+
+def landmark_joint_angle(landmarks: dict, side: str, joint: str) -> float | None:
+    """Gated pixel-space angle from landmark dicts keyed like ``right_elbow``.
+
+    Each landmark needs pixel ``x``/``y`` and ``visibility``.
+    """
+    points = _joint_points(landmarks, side, joint)
+    return None if points is None else pixel_angle(*points)
+
+
+def landmark_signed_angle(landmarks: dict, side: str, joint: str) -> float | None:
+    """Same gate and size as ``landmark_joint_angle``, in (-180, 180]; the
+    sign is the image-plane side the joint bends to."""
+    points = _joint_points(landmarks, side, joint)
+    if points is None:
         return None
-    return pixel_angle(*points)
+    a, b, c = points
+    size = pixel_angle(a, b, c)
+    if size is None:
+        return None
+    cross = (a[0] - b[0]) * (c[1] - b[1]) - (a[1] - b[1]) * (c[0] - b[0])
+    return -size if cross < 0 else size
 
 
 def stored_angles(landmarks: dict) -> dict[str, float | None]:
-    """The six ``{side}_{joint}_angle`` values to store on a pose frame."""
+    """The ten ``{side}_{joint}_angle`` values to store on a pose frame."""
     return {
         f"{side}_{joint}_angle": landmark_joint_angle(landmarks, side, joint)
         for side in ("left", "right")
@@ -108,7 +134,7 @@ def pose_side_angles(pose: Any, side: str) -> tuple[float | None, float | None, 
     """(elbow, hip, knee) stored on one pose frame; None where not observed."""
     if side not in ("left", "right"):
         raise ValueError("side must be left or right")
-    return tuple(_stored(pose, f"{side}_{joint}_angle") for joint in JOINT_LANDMARKS)
+    return tuple(_stored(pose, f"{side}_{joint}_angle") for joint in METRIC_JOINTS)
 
 
 def release_window_frames(fps: Any) -> int:

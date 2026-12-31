@@ -226,8 +226,11 @@ def test_renderer_does_not_rotate_normalised_video_again(tmp_path, rotation):
     job.mkdir()
     analysed = normalize_analysis_video(source, job)
     output = job / "rendered.mp4"
-    ShootingAnalysisRenderer().render(str(analysed), {"shots": []}, {"shots": []}, str(output))
+    renderer = ShootingAnalysisRenderer()
+    renderer.render(str(analysed), {"shots": []}, {"shots": []}, str(output))
     meta, count, frame = _read(output)
+    x, y, w, h = renderer.layout_info["video_rect"]   # the chart panel is below
+    frame = frame[y:y + h, x:x + w]
     expected = (WIDTH, HEIGHT) if rotation == 90 else (HEIGHT, WIDTH)
     assert frame.shape[:2] == expected
     assert _bright_corner(frame) == ("top_right" if rotation == 90 else "top_left")

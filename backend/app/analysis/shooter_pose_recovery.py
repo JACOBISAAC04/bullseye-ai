@@ -17,7 +17,7 @@ from pathlib import Path
 from app.analysis.joint_angles import stored_angles
 
 
-KEY_JOINTS = ("shoulder", "elbow", "wrist", "hip", "knee", "ankle")
+KEY_JOINTS = ("shoulder", "elbow", "wrist", "hip", "knee", "ankle", "index")
 
 
 def bbox_iou(a, b):

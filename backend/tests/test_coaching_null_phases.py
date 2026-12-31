@@ -2,7 +2,7 @@
 
 import copy
 
-from app.analysis.shooting_analysis_renderer import ShootingAnalysisRenderer
+from app.analysis.video_layout import phase_windows
 from app.coaching.coaching_pipeline import CoachingReportPipeline
 from app.coaching.form_comparison import FormComparisonAnalyzer
 
@@ -61,9 +61,9 @@ def test_coaching_pipeline_unchanged_when_phases_present():
     assert report["shot_count"] == 1
 
 
-def test_renderer_text_skips_missing_phase_values():
-    data = _payload()["metrics"]["shots"][0]
-    assert ShootingAnalysisRenderer._metric_lines(data, "SET") == []
-    assert ShootingAnalysisRenderer._metric_lines(data, "FOLLOW-THROUGH") == []
-    present = _payload(null_set=False, null_follow=False)["metrics"]["shots"][0]
-    assert any(line.startswith("Elbow") for line in ShootingAnalysisRenderer._metric_lines(present, "SET"))
+def test_captions_skip_missing_phase_frames():
+    shot = {"release_frame": 30}
+    present = {"set": {"frame": 20}, "follow_through": {"frame": 34}}
+    missing = {"set": {"frame": None}, "follow_through": {"frame": None}}
+    assert [w[2] for w in phase_windows([shot], [present], 30.0)] == ["SET", "RELEASE", "FOLLOW-THROUGH"]
+    assert [w[2] for w in phase_windows([shot], [missing], 30.0)] == ["RELEASE"]

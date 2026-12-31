@@ -9,6 +9,7 @@ from app.analysis.follow_through_evidence import analyze_follow_through
 from app.analysis.joint_angles import (
     landmark_joint_angle,
     pixel_angle,
+    landmark_signed_angle,
     pose_side_angles,
     release_angles,
     release_window_frames,
@@ -59,8 +60,31 @@ def test_missing_visibility_counts_as_not_visible():
 
 def test_stored_angles_keys():
     assert set(stored_angles({})) == {
-        f"{s}_{j}_angle" for s in ("left", "right") for j in ("elbow", "hip", "knee")
+        f"{side}_{joint}_angle" for side in ("left", "right")
+        for joint in ("elbow", "hip", "knee", "shoulder", "wrist")
     }
+
+
+def test_shoulder_and_wrist_angles_are_gated():
+    def point(x, y, visibility=0.9):
+        return {"x": x, "y": y, "visibility": visibility}
+    pose = {"right_hip": point(0, 100), "right_shoulder": point(0, 0), "right_elbow": point(50, 0),
+            "right_wrist": point(50, -50), "right_index": point(50, -80)}
+    angles = stored_angles(pose)
+    assert angles["right_shoulder_angle"] == pytest.approx(90.0)
+    assert angles["right_wrist_angle"] == pytest.approx(180.0)
+    pose["right_index"]["visibility"] = 0.49
+    assert stored_angles(pose)["right_wrist_angle"] is None
+
+
+def test_signed_angle_keeps_the_bend_direction():
+    def pose(index_x):
+        return {"right_elbow": {"x": 0, "y": 50, "visibility": 1.0},
+                "right_wrist": {"x": 0, "y": 0, "visibility": 1.0},
+                "right_index": {"x": index_x, "y": -20, "visibility": 1.0}}
+    back, forward = (landmark_signed_angle(pose(x), "right", "wrist") for x in (-10, 10))
+    assert back == pytest.approx(-forward)
+    assert abs(back) == pytest.approx(landmark_joint_angle(pose(10), "right", "wrist"))
 
 
 def test_pose_side_angles_requires_detected_pose_and_valid_values():

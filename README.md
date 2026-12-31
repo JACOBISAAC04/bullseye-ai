@@ -6,7 +6,7 @@
 >
 > **The ball detector is not included in this repository**, so a fresh clone cannot analyse a video until you train one: see [Ball model](#ball-model-not-included).
 
-Screenshots from the live site (2026-12-19; the player shown is the author; the site artwork is cropped out because it is not part of this repository):
+Screenshots from the live site (2026-12-31; the player shown is the author; the site artwork is cropped out because it is not part of this repository):
 
 | Upload | Results (annotated replay) | Tips and history |
 |---|---|---|

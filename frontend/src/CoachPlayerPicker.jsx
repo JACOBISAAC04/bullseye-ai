@@ -85,25 +85,24 @@ export default function CoachPlayerPicker({
   }
 
   return (
-    <section className="arcade-coach-picker" aria-label="Coach player profiles">
-      <h2>PLAYER FILES // COACH MODE</h2>
+    <div className="coach-picker" role="group" aria-label="Coach player profiles">
       <p>
         Select a named player before uploading a shooting video.
         Profiles are private to your Coach account.
       </p>
 
       {loading ? (
-        <p role="status">LOADING PLAYER FILES...</p>
+        <p role="status">Loading player profiles…</p>
       ) : (
         <label>
-          ACTIVE PLAYER
+          Player
           <select
             value={selectedPlayerId || ""}
             onChange={event => onSelect(event.target.value || null)}
             disabled={busy}
             required
           >
-            <option value="">-- SELECT PLAYER --</option>
+            <option value="">Select a player</option>
             {players.map(player => (
               <option key={player.id} value={player.id}>
                 {player.name}
@@ -115,7 +114,7 @@ export default function CoachPlayerPicker({
 
       <form onSubmit={addPlayer}>
         <label>
-          NEW PLAYER NAME
+          New player
           <input
             type="text"
             value={name}
@@ -127,14 +126,14 @@ export default function CoachPlayerPicker({
           />
         </label>
         <button type="submit" disabled={busy || !name.trim()}>
-          {busy ? "CREATING..." : "+ CREATE PLAYER FILE"}
+          {busy ? "Creating…" : "Add player"}
         </button>
       </form>
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="error">{error}</p>}
       {!loading && players.length === 0 && !error && (
-        <p>No player files yet. Create one to begin.</p>
+        <p>No player profiles yet. Add one to begin.</p>
       )}
-    </section>
+    </div>
   );
 }

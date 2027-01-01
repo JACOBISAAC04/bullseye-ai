@@ -26,12 +26,15 @@ test("the wrist is greyed and marked as not used", () => {
   assert.equal(wrist.reason, "Not validated, not used in the order");
 });
 
-test("hidden joints are greyed with their state", () => {
+test("hidden joints share one line, other states keep their own", () => {
   const hidden = { observed: false, state: "not_visible", reason: "Joint not visible for enough of the shot" };
-  const row = kinematicSequence(shot("x", { elbow: hidden })).rows[3];
-  assert.equal(row.valueText, "Not visible");
-  assert.equal(row.greyed, true);
-  assert.equal(row.reason, hidden.reason);
+  const brief = { observed: false, state: "too_little_video", reason: "Seen for 3 frames" };
+  const sequence = kinematicSequence(shot("x", { hip: brief, shoulder: hidden, elbow: hidden, wrist: hidden }));
+  assert.equal(sequence.hiddenText, "Shoulder, elbow, wrist: not visible");
+  assert.deepEqual(sequence.rows.map(row => row.joint), ["knee", "hip"]);
+  assert.equal(sequence.rows[1].valueText, "Seen too briefly");
+  assert.equal(sequence.rows[1].greyed, true);
+  assert.equal(kinematicSequence(shot("x")).hiddenText, null);
 });
 
 test("arm note and knee bend", () => {

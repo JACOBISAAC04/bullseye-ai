@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  canLabelOutcomes,
 
   validJobId,
 
@@ -185,7 +186,7 @@ test("verified outcomes give counts and accuracy over verified shots only", () =
   assert.equal(score.measured, true);
   assert.equal(score.madeText, "2");
   assert.equal(score.missedText, "1");
-  assert.equal(score.accuracyText, "66.7%");
+  assert.equal(score.accuracyText, NOT_MEASURED);          // 3 verified, 5 needed
   assert.equal(score.unverified, 1);
   assert.equal(outcomeSummary(undefined).accuracyText, NOT_MEASURED);
 });
@@ -237,7 +238,7 @@ test("mergeVerifiedOutcomes takes made/missed only from the server's verified li
 
   const score = outcomeSummary(merged);
   assert.equal(score.madeText, "1");
-  assert.equal(score.accuracyText, "100.0%");
+  assert.equal(score.accuracyText, NOT_MEASURED);
   assert.equal(score.unverified, 2);
 });
 
@@ -316,4 +317,28 @@ test("mechanics rows: implausible ball-flight angle and old analyses", async () 
   assert.equal(rows[1].key, "ball_flight_angle_2d");
   assert.equal(rows[1].stateLabel, "Not measured");
   assert.deepEqual(mechanicsRows(undefined).map(r => r.key), ["ball_flight_angle_2d"]);
+});
+
+test("canLabelOutcomes is true only for an explicit server flag", () => {
+  assert.equal(canLabelOutcomes({ role: "player", can_label_outcomes: true }), true);
+  for (const account of [null, undefined, {}, { role: "coach" },
+    { can_label_outcomes: false }, { can_label_outcomes: "true" }, { can_label_outcomes: 1 }]) {
+    assert.equal(canLabelOutcomes(account), false);
+  }
+});
+
+test("shooting % appears from 5 verified shots on", () => {
+  const made = { validated_outcome: "made" };
+  const missed = { validated_outcome: "missed" };
+  assert.equal(outcomeSummary([made, made, made, missed, {}, {}]).accuracyText, NOT_MEASURED);
+  assert.equal(outcomeSummary([made, made, made, missed, missed, {}]).accuracyText, "60.0%");
+});
+
+test("wrist vertical change is listed in the mechanics evidence when measured", async () => {
+  const { mechanicsRows } = await import("../src/analysis.js");
+  const row = mechanicsRows({ follow_through_2d: { wrist_vertical_change_pixels: -12.34 } })
+    .find(item => item.key === "wrist_vertical_change_2d");
+  assert.equal(row.valueText, "-12.3 px");
+  assert.equal(row.observed, true);
+  assert.equal(mechanicsRows({ follow_through_2d: { wrist_vertical_change_pixels: null } }).length, 1);
 });

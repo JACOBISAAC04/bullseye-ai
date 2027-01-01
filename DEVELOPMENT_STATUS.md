@@ -1,13 +1,13 @@
 # Bullseye — Development Status (public version)
 
-Updated 2026-12-31. This is a short version of a longer private development log. Commit hashes elsewhere in the docs refer to the private repository.
+Updated 2027-01-01. This is a short version of a longer private development log. Commit hashes elsewhere in the docs refer to the private repository.
 
 ## Working
 - Upload → person boxes → pose → ball → rim → shot segmentation → metrics → annotated H.264 video → coaching reports → tips, run by one queued worker with per-user limits.
 - Output video with a chart panel, one caption per phase, a shooter-only skeleton and 0.5× replays of each release; 9:16 export on request.
 - 9:16 exports and coach comparison videos wait in the same queue as analyses, so only one heavy job runs at a time. The results page shows the queue position of an export; no screen uses the comparison video yet.
 - Player and coach accounts, ownership guard on every result route, per-user history.
-- React frontend; Docker Compose deployment behind Caddy with HTTPS (live demo in `README.md`).
+- React frontend with the "Arena Night" design (2027-01-01; `README.md` F21); Made/Missed buttons only for accounts in `BULLSEYE_OUTCOME_LABELLERS`; Docker Compose deployment behind Caddy with HTTPS (live demo in `README.md`).
 - Evaluation harness: clip manifest, labelling tool, saved reports in `backend/eval/results/`.
 
 ## Experimental
@@ -18,7 +18,7 @@ Updated 2026-12-31. This is a short version of a longer private development log.
 - **Shot detection:** test-set recall 0.36 (10 of 28 shots), precision 0.83. Provisional: most test labels are unverified drafts.
 
 ## Not included in this repository
-Ball detector weights, the older hoop model, evaluation clips, datasets and the site artwork. See `README.md`.
+Ball detector weights, the older hoop model, evaluation clips and datasets. See `README.md`.
 
 ## Test-set failure diagnosis (2026-11-28, summary)
 Missed shots came mainly from rims that were not found (backlit, very small, low resolution or out of frame), from balls that were detected in too few frames, and from false rims such as ground shadows. This led to the filming guide, the input-quality checks, the rim sanity filter and the retrained rim model.

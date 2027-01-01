@@ -1,5 +1,4 @@
-import "./bullseye_video_frame_fix.css";
-import "./bullseye_video_size.css";
+import "./arena_night.css";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { validateVideoFile } from "./upload.js";
@@ -15,14 +14,9 @@ import {
 } from "./secure_api.js";
 import ArcadeShell from "./ArcadeShell.jsx";
 import CoachPlayerPicker from "./CoachPlayerPicker.jsx";
-import "./arcade_dashboard.css";
-import "./bullseye_premium.css";
-import "./bullseye_courtside.css";
-import "./bullseye_retro_world.css";
-import "./bullseye_player_layout.css";
-import "./pixel/pixel-pages.css";
-import "./pixel/pixel-typography.css";
-import { Scoreboard, PixelProgress } from "./pixel/pixel-components.jsx";
+import AnalysisProgress from "./AnalysisProgress.jsx";
+import { shotIndexAtTime, shotStartSeconds, videoTiming } from "./current_shot.js";
+import { countParts, powerChainBars, shotGauges, stripPercent, videoCaption } from "./arena_results.js";
 import {
   metricsUrl,
   videoUrl,
@@ -36,19 +30,18 @@ import {
   validatedOutcome,
   outcomeSummary,
   mergeVerifiedOutcomes,
-  displayReleaseAngle2d,
   shootingHandText,
   elbowSetToReleaseChange,
+  canLabelOutcomes,
   mechanicsRows,
-  BALL_FLIGHT_ANGLE_LABEL,
-  NOT_MEASURED
+  MIN_VERIFIED_FOR_PERCENT
 } from "./analysis.js";
 import { FILMING_GUIDE_TITLE, FILMING_TIPS } from "./filming_guide.js";
 import { HISTORY_URL, historyRows, tipsPanelState, tipsUrl } from "./tips_history.js";
 
 function FilmingGuide({ open = false }) {
   return (
-    <details className="be-filming-guide" open={open}>
+    <details className="filming-guide" open={open}>
       <summary>{FILMING_GUIDE_TITLE}</summary>
       <ul>
         {FILMING_TIPS.map(item => (
@@ -59,12 +52,6 @@ function FilmingGuide({ open = false }) {
       </ul>
     </details>
   );
-}
-
-function safeNumber(value) {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : null;
 }
 
 const OUTCOME_BUTTONS = [
@@ -95,24 +82,59 @@ function OutcomeButtons({ shotNumber, outcome, onLabel, saving }) {
   );
 }
 
+// A scoreboard number that counts up once (CSS only, see arena_night.css).
+function Score({ label, value }) {
+  const parts = countParts(value);
+  return (
+    <div className="score">
+      <small>{label}</small>
+      <strong>
+        {parts ? (
+          <>
+            <span className="sr-only">{value}</span>
+            <span key={value} className="count" style={{ "--to": parts.count }} aria-hidden="true" />
+            <span aria-hidden="true">{parts.rest}</span>
+          </>
+        ) : value}
+      </strong>
+    </div>
+  );
+}
+
+// Semicircle from 0 to the end of the scale. No target zone: Bullseye does
+// not claim ideal angles.
+function Gauge({ gauge }) {
+  return (
+    <div className="gauge">
+      <svg viewBox="0 0 120 68" aria-hidden="true" focusable="false">
+        <path className="gauge-track" d="M10 60a50 50 0 0 1 100 0" />
+        <path
+          className="gauge-value"
+          d="M10 60a50 50 0 0 1 100 0"
+          pathLength="100"
+          style={{ "--value": gauge.percent, stroke: gauge.color }}
+        />
+      </svg>
+      <strong>{gauge.valueText}</strong>
+      <span className="gauge-scale" aria-hidden="true"><span>0°</span><span>{gauge.max}°</span></span>
+      <small>{gauge.label}</small>
+    </div>
+  );
+}
+
 function ShotCard({ shot, index, onLabel, saving }) {
   const trajectory = shot?.trajectory_2d;
-  const follow = shot?.follow_through_2d;
   const mechanics = shot?.mechanics?.metrics || {};
   const rows = mechanicsRows(shot);
   const measurements = videoMeasurementRows(shot);
   const outcome = validatedOutcome(shot);
 
-  const releaseAngle = displayReleaseAngle2d(
-    trajectory?.release_angle_2d_degrees
-  );
+  const gauges = shotGauges(shot);
 
-  // Set point -> release (owner, 2026-12-21); "—" without an observed set point.
+  // Set point -> release (owner, 2026-12-21); null without an observed set point.
   const elbowChange = elbowSetToReleaseChange(shot);
 
-  const wristRise = safeNumber(
-    follow?.wrist_vertical_change_pixels
-  );
+  const trajectoryObserved = trajectory?.status === "observed_descriptive_only";
 
   return (
     <article className="shot-card">
@@ -130,34 +152,28 @@ function ShotCard({ shot, index, onLabel, saving }) {
         />
       )}
 
-      <div className="shot-grid">
+      {/* Shown only when there is a value; the rest is in the evidence list. */}
+      {gauges.length > 0 && (
         <div>
-          <small>{BALL_FLIGHT_ANGLE_LABEL}</small>
-          <strong>
-            {releaseAngle === null ? "Not measured" : `${releaseAngle.toFixed(1)}°`}
-          </strong>
+          <div className="gauges">
+            {gauges.map(gauge => <Gauge key={gauge.key} gauge={gauge} />)}
+          </div>
+          <p className="shot-note">2D image angles, uncalibrated. The scale is not a target.</p>
         </div>
-        <div>
-          <small>Elbow angle change, set → release (2D)</small>
-          <strong>
-            {elbowChange === null ? NOT_MEASURED : `${elbowChange.toFixed(1)}°`}
-          </strong>
+      )}
+      {(elbowChange !== null || trajectoryObserved) && (
+        <div className="mechanics-list">
+          {elbowChange !== null && (
+            <div className="is-observed">
+              <span>Elbow angle change, set → release (2D)</span>
+              <span>{elbowChange.toFixed(1)}°</span>
+            </div>
+          )}
+          {trajectoryObserved && (
+            <div className="is-observed"><span>Ball trajectory</span><span>Observed (2D)</span></div>
+          )}
         </div>
-        <div>
-          <small>Wrist vertical change (2D)</small>
-          <strong>
-            {wristRise === null ? "Not measured" : `${wristRise.toFixed(1)} px`}
-          </strong>
-        </div>
-        <div>
-          <small>Ball trajectory</small>
-          <strong>
-            {trajectory?.status === "observed_descriptive_only"
-              ? "Observed (2D)"
-              : "Insufficient evidence"}
-          </strong>
-        </div>
-      </div>
+      )}
 
       <p className="shot-note">
         Finger alignment, support-thumb movement, grip and landing are
@@ -183,7 +199,7 @@ function ShotCard({ shot, index, onLabel, saving }) {
       {Object.keys(mechanics).length > 0 && (
         <details>
           <summary>All mechanics evidence (including unavailable measurements)</summary>
-<p style={{fontSize:12,color:"#aab7cf",marginTop:10}}>
+          <p className="shot-note">
   Observed means the video supports a descriptive 2D measurement (image
   angles, camera-dependent). Not visible: the body landmarks were not
   clear enough on that frame. Insufficient evidence: the set point or
@@ -213,17 +229,25 @@ function SequencePanel({ sequence }) {
   return (
     <div className="sequence-panel">
       <div className="sequence-heading">
-        <strong>Kinematic sequence (2D)</strong>
+        <h3>Power chain</h3>
+        <small>Kinematic sequence (2D)</small>
       </div>
       <p className="sequence-verdict">{sequence.verdict}</p>
       {sequence.armNote && <p>{sequence.armNote}</p>}
-      <div className="mechanics-list">
-        {sequence.rows.map(row => (
-          <div key={row.joint} className={row.greyed ? "is-greyed" : undefined}>
+      <div className="chain">
+        {powerChainBars(sequence).map(row => (
+          <div key={row.joint} className={row.greyed ? "chain-row is-greyed" : "chain-row"}>
             <span>{row.label}</span>
-            <span>{row.valueText}{row.reason && <small>{row.reason}</small>}</span>
+            <span className="chain-value">{row.valueText}</span>
+            {row.percent !== null && (
+              <span className="chain-track" aria-hidden="true">
+                <span style={{ width: `${row.percent}%`, background: row.color, "--delay": `${row.delay}s` }} />
+              </span>
+            )}
+            {row.reason && <small>{row.reason}</small>}
           </div>
         ))}
+        {sequence.hiddenText && <p className="chain-hidden">{sequence.hiddenText}</p>}
       </div>
       <p className="shot-note">{sequence.timed ? "Times are relative to the release. " : "Fastest movement of each joint just before the release. "}{SEQUENCE_NOTE}</p>
     </div>
@@ -336,7 +360,7 @@ function TipsPanel({ jobId, audience }) {
 
   return (
     <section className="tips-panel" aria-live="polite">
-      <h2>Tips</h2>
+      <h2>Coach's corner</h2>
       {state === null && <p className="tips-loading">Loading tips…</p>}
       {state?.kind === "empty" && (
         <div className={`tips-empty tips-empty--${state.variant}`} role="status">
@@ -405,7 +429,8 @@ function HistoryPanel({ isCoach }) {
       if (!response.ok) throw new Error();
       const data = await response.json();
       window.dispatchEvent(new CustomEvent("bullseye:recovered", { detail: { id: jobId, data } }));
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // The results section exists only after React has shown the analysis.
+      setTimeout(() => document.getElementById("results")?.scrollIntoView(), 0);
     } catch {
       setLoadError("That analysis could not be opened right now.");
     } finally {
@@ -414,9 +439,8 @@ function HistoryPanel({ isCoach }) {
   }
 
   return (
-    <section className="panel be-history">
-      <span className="be-kicker">HISTORY // YOUR SESSIONS</span>
-      <h2>Your analyses</h2>
+    <section className="panel">
+      <h2>Game log</h2>
       {loadError && (
         <p role="status" className="history-note">
           {loadError} <button type="button" onClick={load}>Retry</button>
@@ -435,16 +459,16 @@ function HistoryPanel({ isCoach }) {
               <th>Status</th>
               <th>Shots</th>
               <th>Tips</th>
-              <th></th>
+              <th aria-label="Open"></th>
             </tr>
           </thead>
           <tbody>
             {rows.map(row => (
               <tr key={row.jobId}>
-                <td data-label="Date">{row.date}</td>
+                <td className="num" data-label="Date">{row.date}</td>
                 {isCoach && <td data-label="Player">{row.player}</td>}
                 <td data-label="Status">{row.stateText}</td>
-                <td data-label="Shots">{row.shotsText}</td>
+                <td className="num" data-label="Shots">{row.shotsText}</td>
                 <td data-label="Tips">{row.tipsText}</td>
                 <td className="history-open">
                   {row.openable && (
@@ -460,6 +484,146 @@ function HistoryPanel({ isCoach }) {
         </table>
       )}
     </section>
+  );
+}
+
+function Scoreboard({ shots }) {
+  const score = outcomeSummary(shots);
+  return (
+    <div>
+      <section className="scoreboard" aria-label="Verified shooting statistics">
+        <Score label="Attempts" value={score.attempts} />
+        <Score label="Made" value={score.madeText} />
+        <Score label="Missed" value={score.missedText} />
+        <Score label="Unverified" value={score.unverified} />
+        <Score label="Verified shooting %" value={score.accuracyText} />
+      </section>
+      <p className="session-note">
+        {score.measured
+          ? (score.verified < MIN_VERIFIED_FOR_PERCENT
+            ? `Shooting % appears after ${MIN_VERIFIED_FOR_PERCENT} verified shots.`
+            : "Shooting % leaves out unverified shots.")
+          : "Made, missed and shooting % are not measured yet: shot outcomes are not detected automatically."}
+      </p>
+    </div>
+  );
+}
+
+// The video with the card of the shot being played beside it.
+function ShotReplay({ jobId, metrics, shots, onLabel, saving, labelError, children }) {
+  const [current, setCurrent] = useState(0);
+  const video = React.useRef(null);
+  const holding = React.useRef(false);  // the pointer is on the card
+  const timing = React.useMemo(() => videoTiming(metrics), [metrics]);
+  const [seconds, setSeconds] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [size, setSize] = useState(null);   // of the rendered video
+  // The caption follows the video itself, also while the card is held still.
+  const caption = videoCaption(shots, seconds, timing);
+  const index = Math.min(current, Math.max(0, shots.length - 1));
+
+  function followVideo() {
+    if (video.current) setSeconds(video.current.currentTime);
+    // Never swap the card under the pointer: a click on Made or Missed must
+    // land on the shot the user is looking at.
+    if (holding.current || !video.current) return;
+    const playing = shotIndexAtTime(shots, video.current.currentTime, timing);
+    if (playing !== null) setCurrent(playing);
+  }
+
+  function choose(position) {
+    setCurrent(position);
+    const seconds = shotStartSeconds(shots[position], timing);
+    if (seconds !== null && video.current) video.current.currentTime = seconds;
+  }
+
+  return (
+    <>
+    <Scoreboard shots={shots} />
+    <div className="replay">
+      <div className="replay-video">
+        <div className="screen" style={size ? { "--ratio": size.width / size.height } : undefined}>
+          <video
+            ref={video}
+            controls
+            playsInline
+            preload="metadata"
+            src={videoUrl(jobId)}
+            className="result-video"
+            onTimeUpdate={followVideo}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onLoadedMetadata={event => setSize({
+              width: event.currentTarget.videoWidth,
+              height: event.currentTarget.videoHeight
+            })}
+          />
+          {size && caption && (
+            <div
+              key={caption.key}
+              className={playing ? "lower-third is-live" : "lower-third"}
+              style={{ "--strip": `${stripPercent(metrics?.input_quality?.video, size)}%` }}
+              aria-hidden="true"
+            >
+              <strong><i className="live-dot" />{caption.title}</strong>
+              {caption.detail && <span>{caption.detail}</span>}
+            </div>
+          )}
+        </div>
+        <VerticalDownload jobId={jobId} />
+      </div>
+
+      <div className="shot-side">
+        {shots.length === 0 ? (
+          <>
+            <p>No shooting attempts were identified in this video.
+              The rim or the ball may not have been visible enough.
+              Check the filming guide and try another clip.</p>
+            <FilmingGuide open />
+          </>
+        ) : (
+          <>
+            <div className="shot-tabs" role="group" aria-label="Choose a shot">
+              {shots.map((shot, position) => (
+                <button
+                  key={`${shot?.shot_number ?? position}-${position}`}
+                  type="button"
+                  aria-label={`Shot ${shot?.shot_number ?? position + 1}`}
+                  aria-current={position === index}
+                  onClick={() => choose(position)}
+                >
+                  {shot?.shot_number ?? position + 1}
+                </button>
+              ))}
+            </div>
+            <div
+              onPointerEnter={() => { holding.current = true; }}
+              onPointerLeave={() => { holding.current = false; }}
+              onPointerCancel={() => { holding.current = false; }}
+            >
+              <ShotCard
+                key={index}
+                shot={shots[index]}
+                index={index}
+                onLabel={onLabel}
+                saving={saving}
+              />
+            </div>
+            {labelError && <p role="alert" className="error">{labelError}</p>}
+            {onLabel && (
+              <p className="shot-note">
+                Watch each shot and mark it Made or Missed. Only your
+                marks count towards made, missed and shooting %; Bullseye
+                does not decide makes from the video yet.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="replay-more">{children}</div>
+    </div>
+    </>
   );
 }
 
@@ -484,10 +648,11 @@ function App({ account }) {
   const uploadInProgress = React.useRef(false);
   const [error, setError] = useState("");
   const [selectedPlayerId, setSelectedPlayerId] = useState(null);
-  const [shootingHand, setShootingHand] = useState("right");
+  const [shootingHand, setShootingHand] = useState("");   // no default: it must be chosen
 
   function chooseCoachPlayer(playerId) {
     if (uploadInProgress.current) return;
+    if (playerId !== selectedPlayerId) setShootingHand("");   // another shooter
     setSelectedPlayerId(playerId);
     setJobId("");
     setMetrics(null);
@@ -507,7 +672,7 @@ function App({ account }) {
     fetchShotStatistics(jobId)
       .then(result => { if (active) setStatistics(result); })
       .catch(() => {
-        if (active) setLabelError("Your saved made/missed labels could not be loaded.");
+        if (active) setLabelError("The verified made/missed results could not be loaded.");
       });
     return () => { active = false; };
   }, [jobId, metrics]);
@@ -525,8 +690,10 @@ function App({ account }) {
     }
   }
 
+  // Made/Missed buttons: owner/admin labelling only (server allowlist,
+  // BULLSEYE_OUTCOME_LABELLERS); the PUT route enforces it as well.
+  const canLabel = canLabelOutcomes(account);
   const shots = mergeVerifiedOutcomes(shotsFromMetrics(metrics), statistics);
-  const score = outcomeSummary(shots);
 
   async function handleUpload(event) {
     event.preventDefault();
@@ -548,6 +715,11 @@ function App({ account }) {
     const validationError = validateVideoFile(file);
     if (validationError) {
       setError(validationError);
+      return;
+    }
+
+    if (!shootingHand) {
+      setError("Choose the shooting hand: right or left.");
       return;
     }
 
@@ -639,155 +811,108 @@ function App({ account }) {
   }
 
   return (
-    <main className="bullseye-app">
-      <header className="be-game-hud">
-        <div className="be-hud-copy">
-          <span className="be-kicker">BULLSEYE // COURTSIDE SYSTEM</span>
-          <h1>{account.role === "coach" ? "COACH COMMAND" : "PLAYER ONE"}</h1>
-          <p>One video. Real shot evidence. Your basketball analysis station.</p>
-          <div className="be-hud-flags">
-            <span>{account.role.toUpperCase()} MODE</span>
-            <span>SHOT LAB / READY</span>
-            <span>NO ESTIMATED SCORES</span>
-          </div>
-        </div>
-        
+    <main className="stack">
+      <header className="dash-head">
+        <h1>{account.role === "coach" ? "Coach dashboard" : "Your shot lab"}</h1>
+        <p>Upload one video and see what it shows about each shot. What it cannot show stays unmeasured.</p>
       </header>
 
-      <div className="be-station-grid">
-        {account.role === "coach" && (
-          <section className="panel be-station be-station--roster">
-            <span className="be-step">01 // ROSTER SELECT</span>
-            <h2>Choose your athlete</h2>
-            <CoachPlayerPicker
-              selectedPlayerId={selectedPlayerId}
-              onSelect={chooseCoachPlayer}
-            />
-          </section>
-        )}
-        <section className="panel upload-panel be-station be-station--shot">
-          <span className="be-step">{account.role === "coach" ? "02" : "01"} // SHOT LAB</span>
-          <h2>{account.role === "coach" ? "Analyze selected player" : "Analyze your shooting"}</h2>
-          <p>Load one basketball shooting video to begin evidence-based analysis.</p>
-          <form className="be-upload-form" onSubmit={handleUpload}>
-          <input
-            type="file"
-            accept=".mp4,.mov,.avi,.mkv,video/*"
-            onChange={event => setFile(event.target.files?.[0] || null)}
-            disabled={busy}
+      {account.role === "coach" && (
+        <section className="panel">
+          <h2>Choose a player</h2>
+          <CoachPlayerPicker
+            selectedPlayerId={selectedPlayerId}
+            onSelect={chooseCoachPlayer}
           />
-          <label className="be-hand-select">
+        </section>
+      )}
+
+      <section className="panel">
+        <h2>{account.role === "coach" ? "Analyze the selected player" : "Analyze your shooting"}</h2>
+        <p>Load one basketball shooting video. MP4, MOV, AVI or MKV.</p>
+        <form className="upload-form" onSubmit={handleUpload}>
+          <label>
+            Video file
+            <input
+              type="file"
+              accept=".mp4,.mov,.avi,.mkv,video/*"
+              onChange={event => setFile(event.target.files?.[0] || null)}
+              disabled={busy}
+            />
+          </label>
+          <label>
             Shooting hand
             <select
               value={shootingHand}
               onChange={event => setShootingHand(event.target.value)}
               disabled={busy}
+              required
             >
+              <option value="" disabled>Choose…</option>
               <option value="right">Right</option>
               <option value="left">Left</option>
             </select>
           </label>
-          <button type="submit" disabled={busy || !file || (account.role === "coach" && !selectedPlayerId)}>
+          <button
+            type="submit"
+            className="primary"
+            disabled={busy || !file || !shootingHand || (account.role === "coach" && !selectedPlayerId)}
+          >
             {busy ? "Analyzing video…" : "Analyze video"}
           </button>
         </form>
         <FilmingGuide />
-        {busy && <PixelProgress progress={analysisProgress} />}
+        {busy && <AnalysisProgress progress={analysisProgress} />}
         {busy && queuePosition && (
-          <p className="queue-note" role="status">
+          <p className="status-note" role="status">
             Waiting for the analyser: position {queuePosition} in the queue.
           </p>
         )}
-         {busy && (
-          <p role="status" aria-live="polite" style={{marginTop:14}}>
+        {busy && (
+          <p className="status-note" role="status" aria-live="polite">
             Analyzing your video. Bullseye is processing the footage,
             detecting shots and preparing the annotated results.
-            This can take a minute or longer. Keep this tab open.
+            This can take several minutes. Keep this tab open.
           </p>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
-        </section>
-      </div>
+        {error && <p role="alert" className="error status-note">{error}</p>}
+      </section>
 
       {jobId && (
-        <section className="panel be-results">
-          <span className="be-step">03 // GAME REPLAY</span>
-          <h2>Analysis results</h2>
-          <p className="job-id">Job ID: {jobId}</p>
-          {metrics && <p className="shooting-hand">{shootingHandText(metrics)}</p>}
+        <section className="panel" id="results">
+          <div className="results-head">
+            <h2>Analysis results</h2>
+            <div className="results-meta">
+              {metrics && <span>{shootingHandText(metrics)}</span>}
+              <small className="job-id">Job ID: <span className="num">{jobId}</span></small>
+            </div>
+          </div>
 
+          {!metrics && busy && <p>The results appear here when the analysis finishes.</p>}
           {metrics && (
             <>
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                src={videoUrl(jobId)}
-                className="result-video"
-              />
-              <VerticalDownload key={jobId} jobId={jobId} />
+              <ShotReplay
+                key={jobId}
+                jobId={jobId}
+                metrics={metrics}
+                shots={shots}
+                onLabel={statistics && canLabel ? labelShot : null}
+                saving={labelSaving}
+                labelError={labelError}
+              >
+                {qualityWarnings(metrics).filter(item => item.code !== "no_shots").length > 0 && (
+                  <div className="quality-note" role="note">
+                    <h3>Video quality</h3>
+                    <ul>
+                      {qualityWarnings(metrics)
+                        .filter(item => item.code !== "no_shots")
+                        .map(item => <li key={item.code}>{item.message}</li>)}
+                    </ul>
+                  </div>
+                )}
 
-              <Scoreboard
-                made={score.madeText}
-                attempts={score.attempts}
-                percentage={score.accuracyText}
-                unverified={score.unverified}
-                measured={score.measured}
-              />
-               <div className="stats-grid">
-                <div><small>Attempts</small><strong>{shots.length}</strong></div>
-                <div><small>Made</small><strong>{score.madeText}</strong></div>
-                <div><small>Missed</small><strong>{score.missedText}</strong></div>
-                <div><small>Unverified</small><strong>{score.unverified}</strong></div>
-                <div>
-                  <small>Verified shooting %</small>
-                  <strong>{score.accuracyText}</strong>
-                  {!score.measured && <small className="not-measured">not measured yet</small>}
-                </div>
-              </div>
-
-              {qualityWarnings(metrics).filter(item => item.code !== "no_shots").length > 0 && (
-                <div className="be-quality-warnings" role="note">
-                  <h3>Video quality</h3>
-                  <ul>
-                    {qualityWarnings(metrics)
-                      .filter(item => item.code !== "no_shots")
-                      .map(item => <li key={item.code}>{item.message}</li>)}
-                  </ul>
-                </div>
-              )}
-
-              <TipsPanel jobId={jobId} audience={account.role === "coach" ? "coach" : "player"} />
-
-              <h2>Shot-by-shot breakdown</h2>
-              {shots.length > 0 && (
-                <p className="shot-label-help">
-                  Watch each shot and mark it Made or Missed. Only your
-                  marks count towards made, missed and shooting %; Bullseye
-                  does not decide makes from the video yet.
-                </p>
-              )}
-              {labelError && <p role="alert" className="error">{labelError}</p>}
-
-              {shots.length === 0
-                ? (
-                    <>
-                      <p>No shooting attempts were identified in this video.
-                        The rim or the ball may not have been visible enough.
-                        Check the filming guide and try another clip.</p>
-                      <FilmingGuide open />
-                    </>
-                  )
-                : shots.map((shot, index) => (
-                    <ShotCard
-                      key={`${shot?.shot_number ?? index}-${index}`}
-                      shot={shot}
-                      index={index}
-                      onLabel={statistics ? labelShot : null}
-                      saving={labelSaving}
-                    />
-                  ))
-              }
+                <TipsPanel jobId={jobId} audience={account.role === "coach" ? "coach" : "player"} />
+              </ShotReplay>
 
               <p className="disclaimer">
                 Measurements are descriptive 2D video evidence, not
@@ -801,88 +926,6 @@ function App({ account }) {
     </main>
   );
 }
-
-const style = document.createElement("style");
-style.textContent = `
-  :root {
-    color-scheme: dark;
-    font-family: Inter, system-ui, sans-serif;
-    background: #0b0e14;
-    color: #f2f4f8;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; }
-  .bullseye-app { max-width: 1080px; margin: auto; padding: 28px 20px 80px; }
-  .hero { padding: 55px 0 32px; }
-  .eyebrow { color: #f59e0b; letter-spacing: .2em; font-weight: 800; font-size: 12px; }
-  h1 { font-size: clamp(36px, 7vw, 66px); line-height: 1.05; margin: 16px 0; }
-  h2 { margin: 0 0 20px; }
-  p { line-height: 1.6; color: #aab2c2; }
-  .panel { background: #151b26; border: 1px solid #2a3445; border-radius: 18px; padding: 24px; margin-top: 24px; }
-  .upload-panel form { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  input[type=file] { flex: 1; min-width: 230px; }
-  button { background: #f59e0b; border: 0; border-radius: 10px; padding: 14px 22px; font-weight: 800; cursor: pointer; }
-  button:disabled { opacity: .55; cursor: wait; }
-  .error { color: #ff8f8f; }
-  .job-id { font-family: monospace; font-size: 12px; overflow-wrap: anywhere; }
-  .result-video { width: 100%; max-height: min(88vh, 920px); background: black; border-radius: 12px; margin-bottom: 22px; }
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 36px; }
-  .stats-grid > div, .shot-grid > div { background: #202938; border-radius: 12px; padding: 16px; }
-  small { display: block; color: #9ba8bb; margin-bottom: 9px; }
-  strong { font-size: 24px; }
-  .shot-card { border-top: 1px solid #344054; padding: 22px 0; }
-  .shot-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .shot-outcome { text-transform: capitalize; color: #fbbf24; }
-  .shot-label { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
-  .shot-label button { padding: 6px 14px; opacity: 0.75; }
-  .shot-label button[aria-pressed="true"] { opacity: 1; outline: 2px solid #fbbf24; }
-  .shot-label-help { color: #aab7cf; font-size: 14px; }
-  .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-  .shot-note, .disclaimer { font-size: 13px; }
-  details { margin-top: 16px; }
-  summary { cursor: pointer; }
-  .be-hand-select { display: flex; align-items: center; gap: 8px; color: #dbe3ef; font-size: 14px; }
-  .be-hand-select select { padding: 10px 12px; border-radius: 8px; background: #202938; color: #f2f4f8; border: 1px solid #344054; }
-  .shooting-hand { margin: 4px 0 14px; color: #dbe3ef; font-weight: 700; }
-  .vertical-download { margin-bottom: 22px; }
-  /* Disabled here means "queued" or "preparing": keep the text readable. */
-  .arcade-shell .bullseye-app .vertical-download button:disabled { opacity: 1; background: #202938 !important; color: #dbe3ef !important; cursor: progress; }
-  .sequence-panel { background: #202938; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
-  .sequence-panel p { margin: 8px 0; }
-  .sequence-panel small { margin: 4px 0 0; }
-  .sequence-panel .mechanics-list span:last-child { text-align: right; }
-  .sequence-panel .sequence-verdict { color: #f2f4f8; }
-  .sequence-panel .is-greyed { color: #98a5ba; }
-  .sequence-heading { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #dbe3ef; }
-  .sequence-heading strong { font-size: 17px; }
-  .tips-panel { margin-bottom: 32px; }
-  .tips-empty { border: 1px dashed #3b475c; border-radius: 12px; padding: 16px 18px; background: #182030; }
-  .tips-empty strong { font-size: 17px; color: #dbe3ef; }
-  .tips-empty p { margin: 6px 0 0; }
-  .tips-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-  .tips-list li { background: #202938; border-radius: 12px; padding: 14px 16px; }
-  .tips-list p { margin: 6px 0 0; color: #dbe3ef; }
-  .tip-heading { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; flex-wrap: wrap; }
-  .tip-confidence { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #9ba8bb; }
-  .tip-confidence--moderate { color: #fbbf24; }
-  .tips-list p.tip-confidence-reason { font-size: 13px; color: #9ba8bb; margin-top: 4px; }
-  .history-table { width: 100%; border-collapse: collapse; }
-  .history-table th, .history-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #2a3445; }
-  .history-table th { color: #9ba8bb; font-size: 13px; font-weight: 600; }
-  .history-table button { padding: 8px 14px; }
-  .history-note button { padding: 6px 12px; margin-left: 8px; }
-  @media (max-width: 640px) {
-    .history-table thead { display: none; }
-    .history-table, .history-table tbody, .history-table tr, .history-table td { display: block; width: 100%; }
-    .history-table tr { border-bottom: 1px solid #2a3445; padding: 10px 0; }
-    .history-table td { border: 0; padding: 4px 0; display: flex; justify-content: space-between; gap: 12px; }
-    .history-table td::before { content: attr(data-label); color: #9ba8bb; font-size: 12px; }
-    .history-table td.history-open { justify-content: flex-end; }
-    .history-table td.history-open::before { content: none; }
-  }
-  .mechanics-list > div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-bottom: 1px solid #344054; }
-`;
-document.head.appendChild(style);
 
 function PreviousAnalysisRecovery({ onRecovered }) {
   const [savedJobId, setSavedJobId] = React.useState("");
@@ -915,18 +958,19 @@ function PreviousAnalysisRecovery({ onRecovered }) {
   }
 
   return (
-    <section className="be-archive">
-      <span className="be-kicker">ARCHIVE // SAVED REPLAY</span>
-      <h3>Load previous analysis</h3>
+    <section className="panel">
+      <h2>Load a previous analysis</h2>
       <p>Enter a completed job ID to access its saved results.</p>
-      <input
-        value={savedJobId}
-        onChange={event => setSavedJobId(event.target.value)}
-        placeholder="Analysis job ID"
-        aria-label="Analysis job ID"
-      />
-      <button type="button" onClick={recover}>Find analysis</button>
-      {recoveryError && <p role="alert">{recoveryError}</p>}
+      <div className="archive-form">
+        <input
+          value={savedJobId}
+          onChange={event => setSavedJobId(event.target.value)}
+          placeholder="Analysis job ID"
+          aria-label="Analysis job ID"
+        />
+        <button type="button" onClick={recover}>Find analysis</button>
+      </div>
+      {recoveryError && <p role="alert" className="error status-note">{recoveryError}</p>}
       {recovered && (
         <div>
           <p>Analysis found: {recovered.id}</p>
@@ -944,7 +988,7 @@ function PreviousAnalysisRecovery({ onRecovered }) {
 }
 function AuthenticatedDashboard({ account }) {
   return (
-    <>
+    <div className="stack">
       <App account={account} />
       <HistoryPanel isCoach={account.role === "coach"} />
       <PreviousAnalysisRecovery
@@ -954,7 +998,7 @@ function AuthenticatedDashboard({ account }) {
           })
         )}
       />
-    </>
+    </div>
   );
 }
 

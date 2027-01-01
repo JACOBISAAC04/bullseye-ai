@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path as PathParam
 from pydantic import BaseModel, ConfigDict
 
 from app.analysis.verified_shot_statistics import summarize_verified_shots
-from app.api.accounts import _require_user, _store
+from app.api.accounts import _require_user, _store, can_label_outcomes
 from app.auth_storage import AuthStorage
 
 
@@ -149,8 +149,14 @@ def set_shot_outcome(
     """Save the owner's made/missed label for one shot ("unknown" clears it).
 
     The ownership guard has already checked the session, ownership and CSRF;
-    the store checks ownership again before writing.
+    the store checks ownership again before writing. Only accounts listed in
+    BULLSEYE_OUTCOME_LABELLERS may label (owner/admin labelling, 2026-12-21).
     """
+    if not can_label_outcomes(user):
+        raise HTTPException(
+            status_code=403, detail="Outcome labelling is not enabled for this account"
+        )
+
     canonical_id = _canonical_job_id(job_id)
     shot = next(
         (s for s in _load_shots(canonical_id) if s["shot_number"] == shot_number),

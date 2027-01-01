@@ -42,6 +42,11 @@ def _csrf(client):
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     monkeypatch.setattr(shot_statistics, "ANALYZED_ROOT", tmp_path)
+    # Owner/admin labelling (2026-12-21): owner and coach are allowlisted,
+    # "other" is a normal user. Spacing and case are normalised.
+    monkeypatch.setenv(
+        "BULLSEYE_OUTCOME_LABELLERS", " Owner@Example.test ,coach@example.test,, "
+    )
     with tempfile.TemporaryDirectory() as folder:
         store = AuthStorage(Path(folder) / "auth.sqlite3")
         store.initialize()
@@ -182,6 +187,53 @@ def test_other_account_cannot_label_or_read(env):
     assert _put(theirs, job, 1, "made").status_code == 404
     assert theirs.get(f"/api/jobs/{job}/shot-statistics").status_code == 404
     assert env["store"].list_shot_outcomes(job) == {}
+
+
+def test_owner_not_on_the_allowlist_cannot_label(env):
+    store, theirs = env["store"], env["theirs"]
+    job = str(uuid4())
+    store.assign_job(job, env["other"]["id"])
+    _write_report(env["root"], job, [_shot(1)])
+
+    response = _put(theirs, job, 1, "made")
+    assert response.status_code == 403
+    assert "email" not in response.text.lower()
+    assert store.list_shot_outcomes(job) == {}
+    # Reading the (empty) statistics of their own job still works.
+    stats = theirs.get(f"/api/jobs/{job}/shot-statistics")
+    assert stats.status_code == 200
+    assert stats.json()["made"] == 0
+
+
+def test_empty_allowlist_blocks_everyone(env, monkeypatch):
+    monkeypatch.delenv("BULLSEYE_OUTCOME_LABELLERS", raising=False)
+    assert _put(env["mine"], env["job"], 1, "made").status_code == 403
+    monkeypatch.setenv("BULLSEYE_OUTCOME_LABELLERS", " , ")
+    assert _put(env["mine"], env["job"], 1, "made").status_code == 403
+    assert env["store"].list_shot_outcomes(env["job"]) == {}
+
+
+def test_existing_labels_still_count_after_removal_from_allowlist(env, monkeypatch):
+    assert _put(env["mine"], env["job"], 1, "made").status_code == 200
+    monkeypatch.setenv("BULLSEYE_OUTCOME_LABELLERS", "coach@example.test")
+    assert _put(env["mine"], env["job"], 1, "missed").status_code == 403
+    stats = env["mine"].get(f"/api/jobs/{env['job']}/shot-statistics").json()
+    assert stats["made"] == 1
+
+
+def test_auth_me_reports_the_labeller_flag(env):
+    assert env["mine"].get("/auth/me").json()["can_label_outcomes"] is True
+    assert env["coach_client"].get("/auth/me").json()["can_label_outcomes"] is True
+    assert env["theirs"].get("/auth/me").json()["can_label_outcomes"] is False
+
+
+def test_can_label_outcomes_rejects_bad_users(monkeypatch):
+    from app.api.accounts import can_label_outcomes
+    monkeypatch.setenv("BULLSEYE_OUTCOME_LABELLERS", "a@example.test")
+    assert can_label_outcomes({"email": "A@example.test "}) is True
+    for user in (None, {}, {"email": None}, {"email": ""}, {"email": 5},
+                 {"email": "b@example.test"}, {"email": "a@example.test.evil"}):
+        assert can_label_outcomes(user) is False
 
 
 def test_anonymous_cannot_label(env):

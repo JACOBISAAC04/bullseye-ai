@@ -181,7 +181,7 @@ test("Coach upload requires a selected named player profile", async () => {
         new Blob(["video"], { type: "video/mp4" }),
         "coach",
         "",
-        "csrf-test-token"
+        "csrf-test-token", null, "right"
       ),
       /player/i
     );
@@ -206,7 +206,7 @@ test("Player upload sends CSRF and no Coach player ID", async () => {
       new File(["video"], "shot.mp4", { type: "video/mp4" }),
       "player",
       null,
-      "csrf-test-token"
+      "csrf-test-token", null, "right"
     );
 
     assert.equal(calls[0].url, "/video/analyze");
@@ -236,7 +236,7 @@ test("Coach upload includes selected player ID", async () => {
       new File(["video"], "shot.mp4", { type: "video/mp4" }),
       "coach",
       "player-1",
-      "csrf-test-token"
+      "csrf-test-token", null, "right"
     );
 
     // Form field, not query string: the backend declares player_id = Form(None).
@@ -260,7 +260,7 @@ test("input-quality rejection shows the server's message", async () => {
     await assert.rejects(
       uploadVideoForRole(
         new File(["video"], "shot.mp4", { type: "video/mp4" }),
-        "player", null, "csrf-test-token"
+        "player", null, "csrf-test-token", null, "right"
       ),
       /needs at least 360p/
     );
@@ -283,7 +283,7 @@ test("other 422 bodies get the generic message", async () => {
       await assert.rejects(
         uploadVideoForRole(
           new File(["video"], "shot.mp4", { type: "video/mp4" }),
-          "player", null, "csrf-test-token"
+          "player", null, "csrf-test-token", null, "right"
         ),
         /could not accept this video/
       );
@@ -306,7 +306,7 @@ for (const [status, code, message] of [
     const restore = withFetch(async () => mockResponse({ detail: { code, message } }, status));
     try {
       await assert.rejects(
-        uploadVideoForRole(VIDEO(), "player", null, "csrf-test-token"),
+        uploadVideoForRole(VIDEO(), "player", null, "csrf-test-token", null, "right"),
         { message }
       );
     } finally {
@@ -319,7 +319,7 @@ test("Upload 429 without a known code keeps the generic message", async () => {
   const restore = withFetch(async () => mockResponse({ detail: "slow down" }, 429));
   try {
     await assert.rejects(
-      uploadVideoForRole(VIDEO(), "player", null, "csrf-test-token"),
+      uploadVideoForRole(VIDEO(), "player", null, "csrf-test-token", null, "right"),
       { message: "Too many requests. Please try again later." }
     );
   } finally {
@@ -359,7 +359,7 @@ test("Analysis status uses the guarded job route and validates the state", async
   }
 });
 
-test("upload sends the declared shooting hand (default right) and rejects others", async () => {
+test("upload sends the declared shooting hand (no default) and rejects others", async () => {
   const calls = [];
   const restore = withFetch(async (url, options) => {
     calls.push({ url, options });
@@ -367,11 +367,11 @@ test("upload sends the declared shooting hand (default right) and rejects others
   });
   const file = () => new File(["video"], "shot.mp4", { type: "video/mp4" });
   try {
-    await uploadVideoForRole(file(), "player", null, "csrf-test-token");
+    await uploadVideoForRole(file(), "player", null, "csrf-test-token", null, "right");
     assert.equal(calls[0].options.body.get("shooting_hand"), "right");
     await uploadVideoForRole(file(), "player", null, "csrf-test-token", null, "left");
     assert.equal(calls[1].options.body.get("shooting_hand"), "left");
-    for (const bad of ["both", "Right", "", null]) {
+    for (const bad of ["both", "Right", "", null, undefined]) {
       await assert.rejects(
         uploadVideoForRole(file(), "player", null, "csrf-test-token", null, bad),
         /shooting hand/
@@ -393,7 +393,7 @@ test("shot outcome labels use the guarded job routes with CSRF on save", async (
 
   try {
     await fetchShotStatistics(job);
-    await saveShotOutcome(job, 2, "made", "csrf-test-token");
+    await saveShotOutcome(job, 2, "made", "csrf-test-token", null, "right");
 
     assert.equal(calls[0].url, `/api/jobs/${job}/shot-statistics`);
     assert.equal(calls[0].options.method, "GET");

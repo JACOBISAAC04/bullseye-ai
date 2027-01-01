@@ -45,6 +45,31 @@ def _require_user(request: Request, store: AuthStorage = Depends(_store)):
     return user
 
 
+# Accounts allowed to enter made/missed labels (owner, 2026-12-21: the buttons
+# are for owner/admin labelling, not for normal users). Comma-separated
+# emails; empty or unset means nobody. Read on every call so a change to .env
+# takes effect after a container restart without code changes.
+OUTCOME_LABELLERS_ENV = "BULLSEYE_OUTCOME_LABELLERS"
+
+
+def outcome_labeller_emails() -> frozenset:
+    raw = os.environ.get(OUTCOME_LABELLERS_ENV, "")
+    return frozenset(
+        item.strip().lower() for item in raw.split(",") if item.strip()
+    )
+
+
+def can_label_outcomes(user) -> bool:
+    email = user.get("email") if isinstance(user, dict) else None
+    if not isinstance(email, str) or not email.strip():
+        return False
+    return email.strip().lower() in outcome_labeller_emails()
+
+
+def _public_user(user):
+    return {**user, "can_label_outcomes": can_label_outcomes(user)}
+
+
 def _require_coach(user=Depends(_require_user)):
     if user["role"] != "coach":
         raise HTTPException(status_code=403, detail="Coach account required")
@@ -180,7 +205,7 @@ def register(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     _set_session(response, store, user["id"])
-    return user
+    return _public_user(user)
 
 
 @router.post("/auth/login")
@@ -231,12 +256,12 @@ def login(
     limiter.clear_success(payload.email, client_ip)
 
     _set_session(response, store, user["id"])
-    return user
+    return _public_user(user)
 
 
 @router.get("/auth/me")
 def me(user=Depends(_require_user)):
-    return user
+    return _public_user(user)
 
 
 @router.post("/auth/logout")

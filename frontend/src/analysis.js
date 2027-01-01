@@ -100,6 +100,9 @@ export function mergeVerifiedOutcomes(shots, statistics) {
 
 export const NOT_MEASURED = "—";
 
+// Owner, 2027-01-01: no percentage from fewer verified shots than this.
+export const MIN_VERIFIED_FOR_PERCENT = 5;
+
 // Scoreboard numbers. While no shot has a verified outcome (the detector
 // returns "unknown" today, D3), made / missed / accuracy are not measured
 // and are shown as "—", never as 0 or 0 %.
@@ -119,7 +122,7 @@ export function outcomeSummary(shots) {
     measured,
     madeText: measured ? String(made) : NOT_MEASURED,
     missedText: measured ? String(missed) : NOT_MEASURED,
-    accuracyText: measured
+    accuracyText: verified >= MIN_VERIFIED_FOR_PERCENT
       ? `${((made / verified) * 100).toFixed(1)}%`
       : NOT_MEASURED
   };
@@ -350,7 +353,7 @@ export function shootingHandText(metrics) {
 }
 
 // A mechanics-panel value only when the backend marked it observed.
-function observedMetricValue(metric) {
+export function observedMetricValue(metric) {
   if (String(metric?.state ?? "").trim().toLowerCase() !== "observed") return null;
   const value = metric?.value;
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 180
@@ -367,6 +370,11 @@ export function elbowSetToReleaseChange(shot) {
   const set = observedMetricValue(metrics?.elbow_angle_setup);
   const release = observedMetricValue(metrics?.elbow_angle_release);
   return set === null || release === null ? null : release - set;
+}
+
+// Only accounts the server marks as outcome labellers see Made/Missed buttons.
+export function canLabelOutcomes(account) {
+  return account?.can_label_outcomes === true;
 }
 
 export const BALL_FLIGHT_ANGLE_LABEL = "2D ball-flight angle (uncalibrated, image-space)";
@@ -418,6 +426,18 @@ export function mechanicsRows(shot) {
       "camera-dependent, not a calibrated launch angle"
   });
 
+  const wrist = shot?.follow_through_2d?.wrist_vertical_change_pixels;
+  if (typeof wrist === "number" && Number.isFinite(wrist)) {
+    rows.push({
+      key: "wrist_vertical_change_2d",
+      label: "Wrist vertical change (2D)",
+      observed: true,
+      stateLabel: MECHANICS_STATE_LABELS.observed,
+      valueText: `${wrist.toFixed(1)} px`,
+      reason: "Image pixels from release to follow-through; depends on the camera's distance"
+    });
+  }
+
   if (metrics && typeof metrics === "object") {
     for (const [name, metric] of Object.entries(metrics)) {
       const state = String(metric?.state ?? "").trim().toLowerCase();
@@ -456,7 +476,7 @@ export function kinematicSequence(shot) {
   if (!block || typeof block !== "object" || !block.peaks) return null;
   // Below 60 fps the peak times are not shown: they would suggest an order.
   const timed = block.status !== "frame_rate_too_low";
-  const rows = SEQUENCE_JOINTS.map(joint => {
+  const all = SEQUENCE_JOINTS.map(joint => {
     const peak = block.peaks[joint];
     const observed = peak?.observed === true
       && Number.isFinite(peak.seconds_from_release)
@@ -467,6 +487,9 @@ export function kinematicSequence(shot) {
       joint,
       label: joint.charAt(0).toUpperCase() + joint.slice(1),
       observed,
+      seconds,
+      speed: observed ? peak.degrees_per_second : null,
+      hidden: !observed && peak?.state === "not_visible",
       greyed: !observed || !inOrder,
       valueText: observed
         ? `${timed ? `${seconds > 0 ? "+" : ""}${seconds.toFixed(2)} s · ` : ""}${Math.round(peak.degrees_per_second)}°/s`
@@ -476,9 +499,13 @@ export function kinematicSequence(shot) {
         : cleanReason(peak?.reason)
     };
   });
+  // Joints that were not visible share one line: "Shoulder, elbow: not visible".
+  const rows = all.filter(row => !row.hidden);
+  const names = all.filter(row => row.hidden).map(row => row.joint).join(", ");
+  const hiddenText = names ? `${names.charAt(0).toUpperCase()}${names.slice(1)}: not visible` : null;
   const verdict = typeof block.verdict === "string" ? block.verdict.trim() : "";
   const armNote = typeof block.arm_note === "string" ? block.arm_note : null;
-  return { verdict: verdict || "Order not available for this analysis", armNote, timed, rows };
+  return { verdict: verdict || "Order not available for this analysis", armNote, timed, rows, hiddenText };
 }
 
 // Numbers that used to be drawn on the video and had no other place on the

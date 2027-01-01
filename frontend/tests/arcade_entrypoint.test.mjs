@@ -28,7 +28,7 @@ test("legacy dashboard and recovery are not mounted at root", () => {
 test("shot evidence rendering remains available", () => {
   assert.equal(/function\s+ShotCard\s*\(/.test(source), true);
   assert.equal(source.includes("trajectory_2d"), true);
-  assert.equal(source.includes("follow_through_2d"), true);
+  assert.equal(source.includes("mechanicsRows(shot)"), true);
 });
 
 test("legacy unauthenticated upload call is removed", () => {

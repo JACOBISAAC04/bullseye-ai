@@ -255,7 +255,7 @@ export function listCoachPlayerJobs(playerId) {
 export const SHOOTING_HANDS = Object.freeze(["right", "left"]);
 
 export async function uploadVideoForRole(
-  file, role, playerId, token, requestId = null, shootingHand = "right"
+  file, role, playerId, token, requestId = null, shootingHand
 ) {
   if (!["player", "coach"].includes(role)) {
     throw new Error("Invalid account role.");

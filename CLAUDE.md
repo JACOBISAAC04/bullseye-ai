@@ -6,7 +6,7 @@ Read this file fully at the start of every session. It is short on purpose; the 
 
 - **Bullseye** analyses basketball shooting videos and gives evidence-limited feedback. Long-term goal: an adaptive AI shooting coach.
 - **Today it is** a FastAPI backend (`backend/`) plus a Vite + React frontend (`frontend/`) with local SQLite accounts (player and coach roles), deployable with Docker. Shot outcome (`made | missed | unknown`) is `EXPERIMENTAL`.
-- **This is a public export.** Hashes and branch names in the docs refer to a private development repository. The ball detector, evaluation clips and site artwork are not included (`README.md`). Never commit them here.
+- **This is a public export.** Hashes and branch names in the docs refer to a private development repository. The ball detector and evaluation clips are not included (`README.md`). Never commit them here.
 
 ## 2. Before changing anything
 

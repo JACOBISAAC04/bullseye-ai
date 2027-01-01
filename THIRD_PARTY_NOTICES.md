@@ -1,6 +1,6 @@
 # Third-party notices
 
-Bullseye's own code is licensed under the GNU Affero General Public License v3.0 (`LICENSE`). It uses the components below. Except for the rim model, none of them is copied into this repository; they are installed or downloaded separately under their own licences.
+Bullseye's own code is licensed under the GNU Affero General Public License v3.0 (`LICENSE`). It uses the components below. Except for the rim model and the fonts, none of them is copied into this repository; they are installed or downloaded separately under their own licences.
 
 ## Ultralytics YOLO (AGPL-3.0)
 - `ultralytics` 8.4.160, `ultralytics-thop` 2.1.6, `ultralytics-platform` 0.1.57 — © Ultralytics, AGPL-3.0 — <https://github.com/ultralytics/ultralytics>, <https://ultralytics.com/license>
@@ -22,10 +22,10 @@ The included rim model was trained on these Roboflow Universe datasets. No datas
 `mediapipe` 0.10.21, including its bundled pose and hand models — © The MediaPipe Authors / Google LLC — <https://github.com/google-ai-edge/mediapipe>
 
 ## Fonts (SIL Open Font License 1.1)
-Loaded from Google Fonts at runtime, not included:
-- Press Start 2P — <https://fonts.google.com/specimen/Press+Start+2P>
-- Silkscreen — <https://fonts.google.com/specimen/Silkscreen>
-- VT323 — <https://fonts.google.com/specimen/VT323>
+**Included** in `frontend/src/fonts/` as unmodified WOFF2 subsets and served by the site itself; each licence text is next to the font files:
+- Anton — © 2020 The Anton Project Authors — <https://github.com/googlefonts/AntonFont> — `Anton-LICENSE.txt`
+- Inter — © 2020 The Inter Project Authors — <https://github.com/rsms/inter> — `Inter-LICENSE.txt`
+- JetBrains Mono — © 2020 The JetBrains Mono Project Authors — <https://github.com/JetBrains/JetBrainsMono> — `JetBrainsMono-LICENSE.txt`
 
 Licence text: <https://openfontlicense.org>
 
